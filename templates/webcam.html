@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Webcam Pista degli Abeti</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#111;
+    font-family:Arial,sans-serif;
+    color:white;
+    text-align:center;
+}
+
+header{
+    background:#0f4c81;
+    padding:20px;
+}
+
+h1{
+    margin:0;
+}
+
+.container{
+    padding:20px;
+}
+
+img{
+    width:100%;
+    max-width:1400px;
+    border-radius:10px;
+}
+
+.info{
+    margin-top:20px;
+    font-size:18px;
+}
+
+.placeholder{
+    padding:80px;
+    border:2px dashed #666;
+    border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>📷 Webcam Pista degli Abeti</h1>
+
+</header>
+
+<div class="container">
+
+{% if image_exists %}
+
+<img
+id="webcam"
+src="/uploads/latest.jpg?t={{last_update}}">
+
+{% else %}
+
+<div class="placeholder">
+
+Nessuna immagine disponibile
+
+</div>
+
+{% endif %}
+
+<div class="info">
+
+Ultimo aggiornamento:<br>
+
+<strong>{{ last_update }}</strong>
+
+</div>
+
+</div>
+
+<script>
+
+setTimeout(() => {
+    location.reload();
+}, 300000);
+
+</script>
+
+</body>
+
+</html>
