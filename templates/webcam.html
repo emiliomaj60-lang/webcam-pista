@@ -16,13 +16,13 @@ content="width=device-width, initial-scale=1.0">
 body{
     margin:0;
     background:#111;
-    font-family:Arial,sans-serif;
-    color:white;
+    font-family:Arial, sans-serif;
     text-align:center;
+    color:white;
 }
 
 header{
-    background:#0f4c81;
+    background:#005c99;
     padding:20px;
 }
 
@@ -41,14 +41,20 @@ img{
 }
 
 .info{
-    margin-top:20px;
+    margin-top:15px;
     font-size:18px;
 }
 
 .placeholder{
-    padding:80px;
-    border:2px dashed #666;
+    border:2px dashed #777;
     border-radius:10px;
+    padding:60px;
+}
+
+footer{
+    margin-top:30px;
+    color:#aaa;
+    font-size:14px;
 }
 
 </style>
@@ -69,7 +75,8 @@ img{
 
 <img
 id="webcam"
-src="/uploads/latest.jpg?t={{last_update}}">
+src="/uploads/latest.jpg?t={{last_update}}"
+alt="Webcam Pista degli Abeti">
 
 {% else %}
 
@@ -83,18 +90,30 @@ Nessuna immagine disponibile
 
 <div class="info">
 
-Ultimo aggiornamento:<br>
+Ultimo aggiornamento<br>
 
-<strong>{{ last_update }}</strong>
+<strong>
+
+{{ last_update }}
+
+</strong>
 
 </div>
 
 </div>
+
+<footer>
+
+Aggiornamento previsto ogni 20 minuti
+
+</footer>
 
 <script>
 
 setTimeout(() => {
+
     location.reload();
+
 }, 300000);
 
 </script>
