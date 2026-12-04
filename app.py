@@ -14,7 +14,7 @@ app = Flask(__name__)
 
 UPLOAD_FOLDER = "uploads"
 
-API_KEY = "METTI_UNA_CHIAVE_LUNGA_E_SEGRETA"
+API_KEY = "PistaAbeti2026"
 
 os.makedirs(
     UPLOAD_FOLDER,
