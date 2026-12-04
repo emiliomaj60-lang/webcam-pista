@@ -1,6 +1,6 @@
 from flask import Flask, render_template, send_from_directory
-import os
 from datetime import datetime
+import os
 
 app = Flask(__name__)
 
@@ -9,37 +9,34 @@ UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 @app.route("/")
-def webcam():
+def index():
 
-    image_path = os.path.join(
+    image_file = os.path.join(
         UPLOAD_FOLDER,
         "latest.jpg"
     )
 
-    if os.path.exists(image_path):
+    image_exists = os.path.exists(image_file)
 
-        timestamp = os.path.getmtime(image_path)
+    if image_exists:
 
         last_update = datetime.fromtimestamp(
-            timestamp
+            os.path.getmtime(image_file)
         ).strftime("%d/%m/%Y %H:%M")
-
-        image_exists = True
 
     else:
 
-        last_update = "Nessuna immagine disponibile"
-        image_exists = False
+        last_update = "Foto non disponibile"
 
     return render_template(
         "webcam.html",
-        last_update=last_update,
-        image_exists=image_exists
+        image_exists=image_exists,
+        last_update=last_update
     )
 
 
 @app.route("/uploads/latest.jpg")
-def latest_image():
+def image():
 
     return send_from_directory(
         UPLOAD_FOLDER,
@@ -56,6 +53,7 @@ def health():
 
 
 if __name__ == "__main__":
+
     app.run(
         host="0.0.0.0",
         port=5000
