@@ -6,6 +6,7 @@ from flask import (
 )
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import os
 
@@ -37,7 +38,8 @@ def index():
     if image_exists:
 
         last_update = datetime.fromtimestamp(
-            os.path.getmtime(image_file)
+            os.path.getmtime(image_file),
+            tz=ZoneInfo("Europe/Rome")
         ).strftime(
             "%d/%m/%Y %H:%M"
         )
@@ -120,4 +122,3 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=5000
     )
-    
