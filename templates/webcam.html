@@ -15,46 +15,78 @@ content="width=device-width, initial-scale=1.0">
 
 body{
     margin:0;
-    background:#111;
-    font-family:Arial, sans-serif;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
     text-align:center;
-    color:white;
+    color:#222;
 }
 
 header{
-    background:#005c99;
-    padding:20px;
+    background:white;
+    padding:20px 10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
 }
 
-h1{
-    margin:0;
+.logo{
+    max-height:90px;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    font-size:24px;
+    font-weight:bold;
+    color:#005c99;
 }
 
 .container{
-    padding:20px;
+    width:95%;
+    max-width:1400px;
+    margin:20px auto;
 }
 
 img{
     width:100%;
-    max-width:1400px;
-    border-radius:10px;
-}
-
-.info{
-    margin-top:15px;
-    font-size:18px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
 }
 
 .placeholder{
-    border:2px dashed #777;
+    border:2px dashed #999;
     border-radius:10px;
     padding:60px;
+    background:white;
 }
 
-footer{
-    margin-top:30px;
-    color:#aaa;
-    font-size:14px;
+.update-box{
+    margin-top:20px;
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.update-title{
+    font-size:18px;
+    color:#555;
+}
+
+.update-time{
+    font-size:24px;
+    font-weight:bold;
+    margin-top:5px;
+    color:#005c99;
+}
+
+.location{
+    margin-top:25px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.city{
+    margin-top:5px;
+    font-size:18px;
+    color:#555;
 }
 
 </style>
@@ -65,7 +97,15 @@ footer{
 
 <header>
 
-<h1>📷 Webcam Pista degli Abeti</h1>
+<!-- Sostituisci logo.png con il tuo logo -->
+<img
+src="/static/logo.jpg"
+alt="Logo Pista degli Abeti"
+class="logo">
+
+<div class="subtitle">
+Webcam in diretta
+</div>
 
 </header>
 
@@ -81,32 +121,32 @@ alt="Webcam Pista degli Abeti">
 {% else %}
 
 <div class="placeholder">
-
 Nessuna immagine disponibile
-
 </div>
 
 {% endif %}
 
-<div class="info">
+<div class="update-box">
 
-Ultimo aggiornamento<br>
+<div class="update-title">
+Ultimo aggiornamento
+</div>
 
-<strong>
-
+<div class="update-time">
 {{ last_update }}
-
-</strong>
-
 </div>
 
 </div>
 
-<footer>
+<div class="location">
+Pista degli Abeti
+</div>
 
-Aggiornamento previsto ogni 20 minuti
+<div class="city">
+Schilpario (BG)
+</div>
 
-</footer>
+</div>
 
 <script>
 
