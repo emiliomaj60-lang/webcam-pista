@@ -1,225 +1,159 @@
 
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Webcam Pista degli Abeti</title>
 
-    <style>
-        body {
-            margin: 0;
-            background: #f5f5f5;
-            font-family: Arial, Helvetica, sans-serif;
-            text-align: center;
-            color: #222;
-        }
+<meta charset="UTF-8">
 
-        header {
-            background: white;
-            padding: 12px 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
 
-        /* Logo centrato e proporzionato */
-        .logo {
-            display: block;
-            width: auto;
-            height: auto;
-            max-width: 90%;
-            max-height: 100px;
-            object-fit: contain;
-            margin: 0 auto;
-            border-radius: 0;
-            box-shadow: none;
-        }
+<title>Webcam Pista degli Abeti</title>
 
-        .container {
-            width: 95%;
-            max-width: 1400px;
-            margin: 20px auto;
-        }
+<style>
 
-        /* Fotografia webcam */
-        #webcam {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
+body {
+    margin: 0;
+    background: #f5f5f5;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+    color: #222;
+}
 
-        .placeholder {
-            border: 2px dashed #999;
-            border-radius: 10px;
-            padding: 60px 15px;
-            background: white;
-        }
+header {
+    background: white;
+    padding: 20px 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
 
-        /* Riquadro meteo */
-        .update-box {
-            margin-top: 20px;
-            padding: 15px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
+/* LOGO: proporzioni originali */
+.logo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 90%;
+    max-height: 100px;
+    object-fit: contain;
+    margin: 0 auto;
+}
 
-        .weather-row {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-        }
+.container {
+    width: 95%;
+    max-width: 1400px;
+    margin: 20px auto;
+}
 
-        .weather-item {
-            flex: 1;
-            min-width: 0;
-            padding: 12px 8px;
-            background: #f4f8fb;
-            border-radius: 8px;
-        }
+/* SOLO LA FOTO OCCUPA TUTTA LA LARGHEZZA */
+#webcam {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
 
-        .weather-title {
-            font-size: 16px;
-            color: #555;
-        }
+.placeholder {
+    border: 2px dashed #999;
+    border-radius: 10px;
+    padding: 60px;
+    background: white;
+}
 
-        .weather-value {
-            margin-top: 5px;
-            font-size: 30px;
-            font-weight: bold;
-            color: #005c99;
-        }
+.update-box {
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
 
-        /* Ultimo aggiornamento ridotto */
-        .update-title {
-            margin-top: 12px;
-            font-size: 13px;
-            color: #777;
-        }
+.update-title {
+    font-size: 18px;
+    color: #555;
+}
 
-        .update-time {
-            margin-top: 3px;
-            font-size: 15px;
-            font-weight: normal;
-            color: #555;
-        }
+.update-time {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 5px;
+    color: #005c99;
+}
 
-        .location {
-            margin-top: 25px;
-            font-size: 22px;
-            font-weight: bold;
-        }
+.location {
+    margin-top: 25px;
+    font-size: 22px;
+    font-weight: bold;
+}
 
-        .city {
-            margin-top: 5px;
-            font-size: 18px;
-            color: #555;
-        }
+.city {
+    margin-top: 5px;
+    font-size: 18px;
+    color: #555;
+}
 
-        @media (max-width: 600px) {
-            .logo {
-                max-height: 75px;
-            }
+</style>
 
-            .weather-row {
-                gap: 8px;
-            }
-
-            .weather-title {
-                font-size: 14px;
-            }
-
-            .weather-value {
-                font-size: 25px;
-            }
-        }
-    </style>
 </head>
 
 <body>
 
-    <!-- LOGO ORIGINALE -->
-    <header>
-        /static/logo.jpg
-    </header>
+<header>
 
-    <div class="container">
+<img
+    src="/static/logo.jpg"
+    alt="Logo Pista degli Abeti"
+    class="logo">
 
-        <!-- FOTO WEBCAM ORIGINALE -->
-        {% if image_exists %}
+</header>
 
-            /uploads/latest.jpg?t={{last_update}}
+<div class="container">
 
-        {% else %}
+{% if image_exists %}
 
-            <div class="placeholder">
-                Nessuna immagine disponibile
-            </div>
+<img
+    id="webcam"
+    src="/uploads/latest.jpg?t={{last_update}}"
+    alt="Webcam Pista degli Abeti">
 
-        {% endif %}
+{% else %}
 
-        <!-- TEMPERATURA, UMIDITA E AGGIORNAMENTO -->
-        <div class="update-box">
+<div class="placeholder">
+    Nessuna immagine disponibile
+</div>
 
-            <div class="weather-row">
+{% endif %}
 
-                <div class="weather-item">
-                    <div class="weather-title">
-                        Temperatura
-                    </div>
+<div class="update-box">
 
-                    <div class="weather-value">
-                        {% if temperature is defined and temperature is not none %}
-                            {{ temperature }} °C
-                        {% else %}
-                            -- °C
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="weather-item">
-                    <div class="weather-title">
-                        Umidità
-                    </div>
-
-                    <div class="weather-value">
-                        {% if humidity is defined and humidity is not none %}
-                            {{ humidity }}%
-                        {% else %}
-                            -- %
-                        {% endif %}
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="update-title">
-                Ultimo aggiornamento
-            </div>
-
-            <div class="update-time">
-                {{ last_update }}
-            </div>
-
-        </div>
-
-        <div class="location">
-            Pista degli Abeti
-        </div>
-
-        <div class="city">
-            Schilpario (BG)
-        </div>
-
+    <div class="update-title">
+        Ultimo aggiornamento
     </div>
 
-    <!-- AGGIORNAMENTO AUTOMATICO OGNI 5 MINUTI -->
-    <script>
-        setTimeout(function () {
-            location.reload();
-        }, 300000);
-    </script>
+    <div class="update-time">
+        {{ last_update }}
+    </div>
+
+</div>
+
+<div class="location">
+    Pista degli Abeti
+</div>
+
+<div class="city">
+    Schilpario (BG)
+</div>
+
+</div>
+
+<script>
+
+setTimeout(() => {
+    location.reload();
+}, 300000);
+
+</script>
 
 </body>
 </html>
