@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Webcam Pista degli Abeti</title>
 
     <style>
@@ -17,9 +18,10 @@
         header {
             background: white;
             padding: 12px 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
 
+        /* Logo: dimensioni controllate e proporzioni originali */
         .logo {
             display: block;
             width: auto;
@@ -38,12 +40,13 @@
             margin: 20px auto;
         }
 
+        /* Solo la fotografia occupa tutta la larghezza */
         #webcam {
             display: block;
             width: 100%;
             height: auto;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
         .placeholder {
@@ -53,12 +56,13 @@
             background: white;
         }
 
+        /* Riquadro temperatura, umidità e aggiornamento */
         .update-box {
             margin-top: 15px;
-            background: white;
             padding: 15px;
+            background: white;
             border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
 
         .weather-row {
@@ -81,10 +85,10 @@
         }
 
         .weather-value {
+            margin-top: 5px;
             font-size: 30px;
             font-weight: bold;
             color: #005c99;
-            margin-top: 5px;
         }
 
         .update-title {
@@ -123,74 +127,94 @@
             .weather-title {
                 font-size: 14px;
             }
+
+            .weather-row {
+                gap: 8px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<header>
-    /static/logo.jpg
-</header>
+    <header>
+        /static/logo.jpg
+    </header>
 
-<div class="container">
+    <div class="container">
 
-    {% if image_exists %}
-        /uploads/latest.jpg?t={{ last_update | urlencode }}
-    {% else %}
-        <div class="placeholder">
-            Nessuna immagine disponibile
-        </div>
-    {% endif %}
+        {% if image_exists %}
 
-    <div class="update-box">
+            /uploads/latest.jpg?t={{ last_update | urlencode }}
 
-        <div class="weather-row">
+        {% else %}
 
-            <div class="weather-item">
-                <div class="weather-title">Temperatura</div>
-                <div class="weather-value">
-                    {% if temperature is defined and temperature is not none %}
-                        {{ temperature }} °C
-                    {% else %}
-                        -- °C
-                    {% endif %}
-                </div>
+            <div class="placeholder">
+                Nessuna immagine disponibile
             </div>
 
-            <div class="weather-item">
-                <div class="weather-title">Umidità</div>
-                <div class="weather-value">
-                    {% if humidity is defined and humidity is not none %}
-                        {{ humidity }}%
-                    {% else %}
-                        -- %
-                    {% endif %}
+        {% endif %}
+
+        <div class="update-box">
+
+            <div class="weather-row">
+
+                <div class="weather-item">
+                    <div class="weather-title">
+                        Temperatura
+                    </div>
+
+                    <div class="weather-value">
+                        {% if temperature is defined and temperature is not none %}
+                            {{ temperature }} °C
+                        {% else %}
+                            -- °C
+                        {% endif %}
+                    </div>
                 </div>
+
+                <div class="weather-item">
+                    <div class="weather-title">
+                        Umidità
+                    </div>
+
+                    <div class="weather-value">
+                        {% if humidity is defined and humidity is not none %}
+                            {{ humidity }}%
+                        {% else %}
+                            -- %
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="update-title">
+                Ultimo aggiornamento
+            </div>
+
+            <div class="update-time">
+                {{ last_update }}
             </div>
 
         </div>
 
-        <div class="update-title">
-            Ultimo aggiornamento webcam
+        <div class="location">
+            Pista degli Abeti
         </div>
 
-        <div class="update-time">
-            {{ last_update }}
+        <div class="city">
+            Schilpario (BG)
         </div>
 
     </div>
 
-    <div class="location">Pista degli Abeti</div>
-    <div class="city">Schilpario (BG)</div>
-
-</div>
-
-<script>
-    setTimeout(() => {
-        location.reload();
-    }, 300000);
-</script>
+    <script>
+        // Aggiornamento automatico della pagina ogni 5 minuti.
+        setTimeout(function () {
+            window.location.reload();
+        }, 300000);
+    </script>
 
 </body>
 </html>
