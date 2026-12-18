@@ -24,7 +24,7 @@ header {
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-/* Logo centrato senza deformazioni */
+/* Logo centrato, senza deformazioni */
 .logo {
     display: block;
     width: auto;
@@ -43,7 +43,7 @@ header {
     margin: 20px auto;
 }
 
-/* Solo la foto webcam occupa tutta la larghezza */
+/* Solo la foto occupa tutta la larghezza */
 #webcam {
     display: block;
     width: 100%;
@@ -59,7 +59,7 @@ header {
     background: white;
 }
 
-/* Riquadro meteo e aggiornamento */
+/* Riquadro meteo */
 .update-box {
     margin-top: 20px;
     background: white;
@@ -102,9 +102,9 @@ header {
 }
 
 .update-time {
+    margin-top: 3px;
     font-size: 15px;
     font-weight: normal;
-    margin-top: 3px;
     color: #555;
 }
 
@@ -143,26 +143,27 @@ header {
 
 <body>
 
+<!-- LOGO -->
 <header>
-
-/static/logo.jpg
-
+    /static/logo.jpg
 </header>
 
 <div class="container">
 
+<!-- FOTO WEBCAM -->
 {% if image_exists %}
 
-/uploads/latest.jpg?t={{last_update}}
+    /uploads/latest.jpg?t={{last_update}}
 
 {% else %}
 
-<div class="placeholder">
-    Nessuna immagine disponibile
-</div>
+    <div class="placeholder">
+        Nessuna immagine disponibile
+    </div>
 
 {% endif %}
 
+<!-- TEMPERATURA, UMIDITA E AGGIORNAMENTO -->
 <div class="update-box">
 
     <div class="weather-row">
@@ -218,11 +219,9 @@ header {
 </div>
 
 <script>
-
-setTimeout(() => {
-    location.reload();
-}, 300000);
-
+    setTimeout(() => {
+        location.reload();
+    }, 300000);
 </script>
 
 </body>
