@@ -11,17 +11,17 @@
             margin: 0;
             background: #f5f5f5;
             font-family: Arial, Helvetica, sans-serif;
-            color: #222;
             text-align: center;
+            color: #222;
         }
 
         header {
             background: white;
             padding: 12px 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
-        /* Logo: dimensioni controllate e proporzioni originali */
+        /* Logo proporzionato e centrato */
         .logo {
             display: block;
             width: auto;
@@ -40,13 +40,13 @@
             margin: 20px auto;
         }
 
-        /* Solo la fotografia occupa tutta la larghezza */
+        /* Foto webcam a larghezza piena */
         #webcam {
             display: block;
             width: 100%;
             height: auto;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
 
         .placeholder {
@@ -56,13 +56,12 @@
             background: white;
         }
 
-        /* Riquadro temperatura, umidità e aggiornamento */
         .update-box {
             margin-top: 15px;
             padding: 15px;
             background: white;
             border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
         .weather-row {
@@ -120,16 +119,16 @@
                 max-height: 75px;
             }
 
-            .weather-value {
-                font-size: 25px;
+            .weather-row {
+                gap: 8px;
             }
 
             .weather-title {
                 font-size: 14px;
             }
 
-            .weather-row {
-                gap: 8px;
+            .weather-value {
+                font-size: 25px;
             }
         }
     </style>
@@ -137,15 +136,18 @@
 
 <body>
 
+    <!-- LOGO -->
     <header>
-        /static/logo.jpg
+        {{ url_for('static', filename='logo.jpg') }}
     </header>
 
     <div class="container">
 
+        <!-- FOTO WEBCAM -->
         {% if image_exists %}
 
-            /uploads/latest.jpg?t={{ last_update | urlencode }}
+             }}?t={{ last_update | urlencode }}"
+                alt="Webcam Pista degli Abeti">
 
         {% else %}
 
@@ -155,6 +157,7 @@
 
         {% endif %}
 
+        <!-- DATI METEO -->
         <div class="update-box">
 
             <div class="weather-row">
@@ -189,6 +192,7 @@
 
             </div>
 
+            <!-- DATA FOTO -->
             <div class="update-title">
                 Ultimo aggiornamento
             </div>
@@ -209,8 +213,8 @@
 
     </div>
 
+    <!-- AGGIORNAMENTO AUTOMATICO OGNI 5 MINUTI -->
     <script>
-        // Aggiornamento automatico della pagina ogni 5 minuti.
         setTimeout(function () {
             window.location.reload();
         }, 300000);
