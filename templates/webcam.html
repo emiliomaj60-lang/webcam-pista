@@ -3,7 +3,8 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Webcam Pista degli Abeti</title>
 
@@ -22,7 +23,7 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
-        /* Logo centrato senza deformazioni */
+        /* Logo originale senza deformazioni */
         .logo {
             display: block;
             width: auto;
@@ -39,7 +40,7 @@
             margin: 20px auto;
         }
 
-        /* Solo la webcam occupa tutta la larghezza */
+        /* Fotografia webcam */
         #webcam {
             display: block;
             width: 100%;
@@ -55,11 +56,12 @@
             background: white;
         }
 
+        /* Riquadro principale meteo */
         .update-box {
             margin-top: 20px;
             padding: 15px;
             background: white;
-            border-radius: 10px;
+            border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
@@ -72,34 +74,48 @@
         .weather-item {
             flex: 1;
             min-width: 0;
-            padding: 12px 8px;
-            background: #f4f8fb;
-            border-radius: 8px;
+            padding: 16px 8px;
+            border-radius: 12px;
+        }
+
+        /* Temperatura azzurra */
+        .weather-item:first-child {
+            background: #d6ecff;
+        }
+
+        /* Umidita verde acqua */
+        .weather-item:last-child {
+            background: #d4f3eb;
         }
 
         .weather-title {
             font-size: 16px;
-            color: #555;
+            font-weight: 600;
+            color: #333;
         }
 
         .weather-value {
-            margin-top: 5px;
+            margin-top: 7px;
             font-size: 30px;
             font-weight: bold;
             color: #005c99;
         }
 
-        /* Ultimo aggiornamento più piccolo */
+        .weather-item:last-child .weather-value {
+            color: #00796b;
+        }
+
+        /* Ultimo aggiornamento */
         .update-title {
-            margin-top: 12px;
+            margin-top: 14px;
             font-size: 13px;
             color: #777;
         }
 
         .update-time {
-            margin-top: 3px;
+            margin-top: 4px;
             font-size: 15px;
-            font-weight: normal;
+            font-weight: bold;
             color: #555;
         }
 
@@ -115,6 +131,7 @@
             color: #555;
         }
 
+        /* Smartphone */
         @media (max-width: 600px) {
             .logo {
                 max-height: 75px;
@@ -122,6 +139,10 @@
 
             .weather-row {
                 gap: 8px;
+            }
+
+            .weather-item {
+                padding: 16px 5px;
             }
 
             .weather-title {
@@ -163,7 +184,7 @@
 
         {% endif %}
 
-        <!-- DATI METEO E AGGIORNAMENTO -->
+        <!-- DATI METEO -->
         <div class="update-box">
 
             <div class="weather-row">
