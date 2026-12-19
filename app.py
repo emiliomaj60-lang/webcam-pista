@@ -2,8 +2,10 @@
 from flask import (
     Flask,
     render_template,
+    render_template_string,
     send_from_directory,
-    request
+    request,
+    make_response
 )
 
 from datetime import datetime
@@ -12,6 +14,8 @@ from zoneinfo import ZoneInfo
 import os
 import json
 import math
+import sqlite3
+import secrets
 
 
 app = Flask(__name__)
@@ -22,7 +26,63 @@ IMAGE_FILE = os.path.join(UPLOAD_FOLDER, "latest.jpg")
 
 API_KEY = os.environ.get("API_KEY", "PistaAbeti2026")
 
+# DATABASE VISITATORI
+DATA_FOLDER = os.environ.get(
+    "RAILWAY_VOLUME_MOUNT_PATH",
+    UPLOAD_FOLDER
+)
+
+DB_FILE = os.path.join(DATA_FOLDER, "visitors.db")
+
+COOKIE_NAME = "pista_visitor"
+
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(DATA_FOLDER, exist_ok=True)
+
+
+def oggi():
+    return datetime.now(
+        ZoneInfo("Europe/Rome")
+    ).strftime("%Y-%m-%d")
+
+
+def connessione_db():
+    conn = sqlite3.connect(DB_FILE, timeout=10)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS visits (
+            day TEXT NOT NULL,
+            visitor_id TEXT NOT NULL,
+            PRIMARY KEY (day, visitor_id)
+        )
+    """)
+
+    return conn
+
+
+def registra_visita(visitor_id):
+    with connessione_db() as conn:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO visits (day, visitor_id)
+            VALUES (?, ?)
+            """,
+            (oggi(), visitor_id)
+        )
+
+
+def visitatori_oggi():
+    with connessione_db() as conn:
+        risultato = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM visits
+            WHERE day = ?
+            """,
+            (oggi(),)
+        ).fetchone()
+
+    return risultato[0]
 
 
 # PAGINA PRINCIPALE
@@ -35,7 +95,6 @@ def index():
 
     temperature = None
     humidity = None
-
     photo_id = None
 
     if image_exists:
@@ -47,13 +106,11 @@ def index():
             tz=ZoneInfo("Europe/Rome")
         ).strftime("%d/%m/%Y %H:%M")
 
-    # Leggiamo i dati meteo salvati.
-    # Sono validi solo se associati alla foto attuale.
+    # LETTURA METEO ASSOCIATO ALLA FOTO
 
     if image_exists and os.path.isfile(WEATHER_FILE):
 
         try:
-
             with open(
                 WEATHER_FILE,
                 "r",
@@ -62,7 +119,6 @@ def index():
                 weather = json.load(f)
 
             if weather.get("photo_id") == photo_id:
-
                 temperature = weather.get("temperature")
                 humidity = weather.get("humidity")
 
@@ -70,14 +126,66 @@ def index():
             temperature = None
             humidity = None
 
-    return render_template(
-        "webcam.html",
-        image_exists=image_exists,
-        last_update=last_update,
-        temperature=temperature,
-        humidity=humidity
+    # IDENTIFICAZIONE ANONIMA DEL BROWSER
+    visitor_id = request.cookies.get(COOKIE_NAME)
+
+    nuovo_visitatore = not (
+        visitor_id
+        and len(visitor_id) == 64
+        and all(c in "0123456789abcdef" for c in visitor_id)
     )
 
+    if nuovo_visitatore:
+        visitor_id = secrets.token_hex(32)
+
+    # Il contatore non deve bloccare la webcam
+    try:
+        registra_visita(visitor_id)
+    except sqlite3.Error:
+        app.logger.exception("Errore contatore visitatori")
+
+    risposta = make_response(
+        render_template(
+            "webcam.html",
+            image_exists=image_exists,
+            last_update=last_update,
+            temperature=temperature,
+            humidity=humidity
+        )
+    )
+
+    if nuovo_visitatore:
+        risposta.set_cookie(
+            COOKIE_NAME,
+            visitor_id,
+            max_age=365 * 24 * 60 * 60,
+            secure=True,
+            httponly=True,
+            samesite="Lax"
+        )
+
+    return risposta
+
+
+# PAGINA STATISTICHE
+
+@app.route("/statistiche")
+def statistiche():
+
+    try:
+        totale = visitatori_oggi()
+
+    except sqlite3.Error:
+        app.logger.exception("Errore lettura statistiche")
+        return "Statistiche temporaneamente non disponibili", 503
+
+    return render_template(
+        "statistiche.html",
+        totale=totale,
+        data_oggi=datetime.now(
+            ZoneInfo("Europe/Rome")
+        ).strftime("%d/%m/%Y")
+    )
 
 # VISUALIZZAZIONE FOTO
 
@@ -98,7 +206,6 @@ def upload():
     key = request.headers.get("X-API-KEY")
 
     if key != API_KEY:
-
         return {
             "status": "error",
             "message": "unauthorized"
@@ -107,19 +214,14 @@ def upload():
     file = request.files.get("image")
 
     if not file:
-
         return {
             "status": "error",
             "message": "missing image"
         }, 400
 
-    # La nuova foto sostituisce la precedente.
-
     file.save(IMAGE_FILE)
 
-    return {
-        "status": "ok"
-    }
+    return {"status": "ok"}
 
 
 # RICEZIONE TEMPERATURA E UMIDITA
@@ -130,7 +232,6 @@ def upload_weather():
     key = request.headers.get("X-API-KEY")
 
     if key != API_KEY:
-
         return {
             "status": "error",
             "message": "unauthorized"
@@ -139,19 +240,16 @@ def upload_weather():
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
-
         return {
             "status": "error",
             "message": "invalid JSON"
         }, 400
 
     try:
-
         temperature = float(data["temperature"])
         humidity = float(data["humidity"])
 
     except (KeyError, ValueError, TypeError):
-
         return {
             "status": "error",
             "message": "invalid weather values"
@@ -163,22 +261,16 @@ def upload_weather():
         or not (-60 <= temperature <= 60)
         or not (0 <= humidity <= 100)
     ):
-
         return {
             "status": "error",
             "message": "weather values out of range"
         }, 400
 
-    # Il meteo deve arrivare dopo la fotografia.
-
     if not os.path.isfile(IMAGE_FILE):
-
         return {
             "status": "error",
             "message": "missing photo"
         }, 409
-
-    # Associamo i dati alla foto presente.
 
     photo_id = os.stat(IMAGE_FILE).st_mtime_ns
 
@@ -191,7 +283,6 @@ def upload_weather():
     temp_file = WEATHER_FILE + ".tmp"
 
     try:
-
         with open(
             temp_file,
             "w",
@@ -202,15 +293,12 @@ def upload_weather():
         os.replace(temp_file, WEATHER_FILE)
 
     except OSError:
-
         return {
             "status": "error",
             "message": "weather save failed"
         }, 500
 
-    return {
-        "status": "ok"
-    }
+    return {"status": "ok"}
 
 
 # CONTROLLO SERVIZIO
@@ -218,9 +306,7 @@ def upload_weather():
 @app.route("/health")
 def health():
 
-    return {
-        "status": "ok"
-    }
+    return {"status": "ok"}
 
 
 if __name__ == "__main__":
