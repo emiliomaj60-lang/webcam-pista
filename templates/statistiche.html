@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Statistiche Webcam - Pista degli Abeti</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px 12px;
+            background: #f5f5f5;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #222;
+            text-align: center;
+        }
+
+        .box {
+            max-width: 450px;
+            margin: 35px auto;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            font-size: 23px;
+            margin-bottom: 25px;
+        }
+
+        .label {
+            font-size: 18px;
+            color: #555;
+        }
+
+        .numero {
+            margin: 15px 0;
+            font-size: 64px;
+            font-weight: bold;
+            color: #005c99;
+        }
+
+        .data {
+            font-size: 15px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .nota {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .ritorno {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 20px;
+            background: #005c99;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .ritorno:hover {
+            background: #004577;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <h1>Statistiche Webcam</h1>
+
+        <div class="label">
+            Visitatori stimati oggi
+        </div>
+
+        <div class="numero">
+            {{ totale }}
+        </div>
+
+        <div class="data">
+            {{ data_oggi }}
+        </div>
+
+        <div class="nota">
+            Un conteggio per browser al giorno
+        </div>
+
+        <a class="ritorno" href="/">
+            Torna alla webcam
+        </a>
+
+    </div>
+
+</body>
+</html>
