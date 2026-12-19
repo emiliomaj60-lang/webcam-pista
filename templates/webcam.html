@@ -233,16 +233,41 @@
             Pista degli Abeti
         </div>
 
-        <div class="city">
+        <!-- TRE TOCCHI PER APRIRE LE STATISTICHE -->
+        <div class="city" id="schilpario">
             Schilpario (BG)
         </div>
 
     </div>
 
     <script>
+        // Aggiornamento automatico ogni 5 minuti
         setTimeout(() => {
             location.reload();
         }, 300000);
+
+        // Tre tocchi su Schilpario per aprire le statistiche
+        let tocchi = 0;
+        let ultimoTocco = 0;
+
+        document.getElementById("schilpario").addEventListener(
+            "click",
+            function () {
+
+                const adesso = Date.now();
+
+                if (adesso - ultimoTocco > 1500) {
+                    tocchi = 0;
+                }
+
+                tocchi++;
+                ultimoTocco = adesso;
+
+                if (tocchi >= 3) {
+                    window.location.href = "/statistiche";
+                }
+            }
+        );
     </script>
 
 </body>
