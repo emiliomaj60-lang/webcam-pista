@@ -40,6 +40,12 @@
             margin: 20px auto;
         }
 
+        /* Contenitore fotografia e filigrana */
+        .webcam-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
         /* Fotografia webcam */
         #webcam {
             display: block;
@@ -47,6 +53,18 @@
             height: auto;
             border-radius: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Filigrana in alto a sinistra */
+        .webcam-watermark {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 28%;
+            max-width: 300px;
+            height: auto;
+            z-index: 2;
+            pointer-events: none;
         }
 
         .placeholder {
@@ -152,6 +170,12 @@
             .weather-value {
                 font-size: 25px;
             }
+
+            .webcam-watermark {
+                top: 6px;
+                left: 6px;
+                width: 38%;
+            }
         }
     </style>
 </head>
@@ -168,13 +192,22 @@
 
     <div class="container">
 
-        <!-- FOTO WEBCAM -->
+        <!-- FOTO WEBCAM CON FILIGRANA -->
         {% if image_exists %}
 
-            <img
-                id="webcam"
-                src="/uploads/latest.jpg?t={{last_update}}"
-                alt="Webcam Pista degli Abeti">
+            <div class="webcam-wrapper">
+
+                <img
+                    id="webcam"
+                    src="/uploads/latest.jpg?t={{last_update}}"
+                    alt="Webcam Pista degli Abeti">
+
+                <img
+                    class="webcam-watermark"
+                    src="/static/filigrana.png"
+                    alt="">
+
+            </div>
 
         {% else %}
 
