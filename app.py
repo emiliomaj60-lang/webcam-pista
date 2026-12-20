@@ -1,8 +1,8 @@
 
+
 from flask import (
     Flask,
     render_template,
-    render_template_string,
     send_from_directory,
     request,
     make_response
@@ -26,35 +26,55 @@ IMAGE_FILE = os.path.join(UPLOAD_FOLDER, "latest.jpg")
 
 API_KEY = os.environ.get("API_KEY", "PistaAbeti2026")
 
-# DATABASE VISITATORI
+# DATABASE VISITATORI E STORICO TEMPERATURE
 DATA_FOLDER = os.environ.get(
     "RAILWAY_VOLUME_MOUNT_PATH",
     UPLOAD_FOLDER
 )
 
 DB_FILE = os.path.join(DATA_FOLDER, "visitors.db")
-
 COOKIE_NAME = "pista_visitor"
+
+ROME = ZoneInfo("Europe/Rome")
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(DATA_FOLDER, exist_ok=True)
 
 
+def ora_italiana():
+    return datetime.now(ROME)
+
+
 def oggi():
-    return datetime.now(
-        ZoneInfo("Europe/Rome")
-    ).strftime("%Y-%m-%d")
+    return ora_italiana().strftime("%Y-%m-%d")
 
 
 def connessione_db():
     conn = sqlite3.connect(DB_FILE, timeout=10)
 
+    # Contatore visitatori originale
     conn.execute("""
         CREATE TABLE IF NOT EXISTS visits (
             day TEXT NOT NULL,
             visitor_id TEXT NOT NULL,
             PRIMARY KEY (day, visitor_id)
         )
+    """)
+
+    # Nuovo storico delle temperature
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS temperature_history (
+            photo_id INTEGER PRIMARY KEY,
+            recorded_at TEXT NOT NULL,
+            day TEXT NOT NULL,
+            temperature REAL NOT NULL,
+            humidity REAL NOT NULL
+        )
+    """)
+
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS idx_temperature_day
+        ON temperature_history (day, recorded_at)
     """)
 
     return conn
@@ -85,6 +105,52 @@ def visitatori_oggi():
     return risultato[0]
 
 
+def registra_temperatura(photo_id, temperature, humidity):
+    adesso = ora_italiana()
+
+    with connessione_db() as conn:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO temperature_history
+                (photo_id, recorded_at, day, temperature, humidity)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                photo_id,
+                adesso.isoformat(),
+                adesso.strftime("%Y-%m-%d"),
+                temperature,
+                humidity
+            )
+        )
+
+
+def temperature_oggi():
+    with connessione_db() as conn:
+        righe = conn.execute(
+            """
+            SELECT recorded_at, temperature
+            FROM temperature_history
+            WHERE day = ?
+            ORDER BY recorded_at ASC
+            """,
+            (oggi(),)
+        ).fetchall()
+
+    dati = []
+
+    for data_ora, temperatura in righe:
+        momento = datetime.fromisoformat(data_ora)
+
+        dati.append({
+            "ora": momento.strftime("%H:%M"),
+            "minuti": momento.hour * 60 + momento.minute,
+            "temperatura": temperatura
+        })
+
+    return dati
+
+
 # PAGINA PRINCIPALE
 
 @app.route("/")
@@ -98,12 +164,11 @@ def index():
     photo_id = None
 
     if image_exists:
-
         photo_id = os.stat(IMAGE_FILE).st_mtime_ns
 
         last_update = datetime.fromtimestamp(
             os.path.getmtime(IMAGE_FILE),
-            tz=ZoneInfo("Europe/Rome")
+            tz=ROME
         ).strftime("%d/%m/%Y %H:%M")
 
     # LETTURA METEO ASSOCIATO ALLA FOTO
@@ -126,6 +191,15 @@ def index():
             temperature = None
             humidity = None
 
+    # STORICO TEMPERATURE DELLA GIORNATA
+    dati_grafico = []
+
+    try:
+        dati_grafico = temperature_oggi()
+
+    except sqlite3.Error:
+        app.logger.exception("Errore lettura storico temperature")
+
     # IDENTIFICAZIONE ANONIMA DEL BROWSER
     visitor_id = request.cookies.get(COOKIE_NAME)
 
@@ -141,6 +215,7 @@ def index():
     # Il contatore non deve bloccare la webcam
     try:
         registra_visita(visitor_id)
+
     except sqlite3.Error:
         app.logger.exception("Errore contatore visitatori")
 
@@ -150,7 +225,8 @@ def index():
             image_exists=image_exists,
             last_update=last_update,
             temperature=temperature,
-            humidity=humidity
+            humidity=humidity,
+            dati_grafico=dati_grafico
         )
     )
 
@@ -182,10 +258,9 @@ def statistiche():
     return render_template(
         "statistiche.html",
         totale=totale,
-        data_oggi=datetime.now(
-            ZoneInfo("Europe/Rome")
-        ).strftime("%d/%m/%Y")
+        data_oggi=ora_italiana().strftime("%d/%m/%Y")
     )
+
 
 # VISUALIZZAZIONE FOTO
 
@@ -282,6 +357,7 @@ def upload_weather():
 
     temp_file = WEATHER_FILE + ".tmp"
 
+    # SALVATAGGIO METEO ORIGINALE
     try:
         with open(
             temp_file,
@@ -293,10 +369,24 @@ def upload_weather():
         os.replace(temp_file, WEATHER_FILE)
 
     except OSError:
+        app.logger.exception("Errore salvataggio meteo")
+
         return {
             "status": "error",
             "message": "weather save failed"
         }, 500
+
+    # NUOVO: REGISTRAZIONE STORICO
+    # Un errore nello storico non blocca il meteo corrente.
+    try:
+        registra_temperatura(
+            photo_id,
+            weather["temperature"],
+            weather["humidity"]
+        )
+
+    except sqlite3.Error:
+        app.logger.exception("Errore storico temperature")
 
     return {"status": "ok"}
 
