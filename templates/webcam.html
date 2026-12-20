@@ -17,27 +17,62 @@
             color: #222;
         }
 
+        /* INTESTAZIONE COMPATTA */
         header {
             background: white;
-            padding: 20px 10px;
+            padding: 10px 15px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
-        /* Logo originale */
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-text {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .location {
+            font-size: 22px;
+            font-weight: bold;
+            color: #222;
+            line-height: 1.2;
+        }
+
+        .city {
+            margin-top: 5px;
+            font-size: 18px;
+            color: #555;
+            line-height: 1.2;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Logo a destra, senza deformazioni */
         .logo {
             display: block;
             width: auto;
             height: auto;
-            max-width: 90%;
-            max-height: 100px;
+            max-width: 38%;
+            max-height: 65px;
             object-fit: contain;
-            margin: 0 auto;
+            margin: 0;
+            flex-shrink: 0;
         }
 
         .container {
             width: 95%;
             max-width: 1400px;
-            margin: 20px auto;
+            margin: 12px auto;
         }
 
         /* Fotografia e filigrana */
@@ -87,7 +122,6 @@
             gap: 12px;
         }
 
-        /* Box più bassi */
         .weather-item {
             flex: 1;
             min-width: 0;
@@ -109,7 +143,6 @@
             color: #333;
         }
 
-        /* Valori ingranditi */
         .weather-value {
             margin-top: 3px;
             font-size: 36px;
@@ -176,22 +209,33 @@
             color: #555;
         }
 
-        .location {
-            margin-top: 25px;
-            font-size: 22px;
-            font-weight: bold;
-        }
-
-        .city {
-            margin-top: 5px;
-            font-size: 18px;
-            color: #555;
-        }
-
         /* Smartphone */
         @media (max-width: 600px) {
+
+            header {
+                padding: 8px 12px;
+            }
+
+            .header-content {
+                gap: 10px;
+            }
+
+            .location {
+                font-size: 17px;
+            }
+
+            .city {
+                font-size: 14px;
+                margin-top: 4px;
+            }
+
             .logo {
-                max-height: 75px;
+                max-width: 38%;
+                max-height: 55px;
+            }
+
+            .container {
+                margin: 10px auto;
             }
 
             .weather-row {
@@ -233,12 +277,31 @@
 
 <body>
 
-    <!-- LOGO -->
+    <!-- INTESTAZIONE COMPATTA -->
     <header>
-        <img
-            src="/static/logo.jpg"
-            alt="Logo Pista degli Abeti"
-            class="logo">
+
+        <div class="header-content">
+
+            <div class="header-text">
+
+                <div class="location">
+                    Pista degli Abeti
+                </div>
+
+                <!-- TRE TOCCHI PER LE STATISTICHE -->
+                <div class="city" id="schilpario">
+                    Schilpario (BG)
+                </div>
+
+            </div>
+
+            <img
+                src="/static/logo.jpg"
+                alt="Logo Pista degli Abeti"
+                class="logo">
+
+        </div>
+
     </header>
 
     <div class="container">
@@ -274,6 +337,7 @@
             <div class="weather-row">
 
                 <div class="weather-item">
+
                     <div class="weather-title">
                         Temperatura
                     </div>
@@ -285,9 +349,11 @@
                             -- °C
                         {% endif %}
                     </div>
+
                 </div>
 
                 <div class="weather-item">
+
                     <div class="weather-title">
                         Umidità
                     </div>
@@ -299,6 +365,7 @@
                             -- %
                         {% endif %}
                     </div>
+
                 </div>
 
             </div>
@@ -322,7 +389,8 @@
                     </canvas>
                 </div>
 
-                <div class="chart-empty" id="chart-empty"
+                <div class="chart-empty"
+                     id="chart-empty"
                      style="display:none;">
                     Nessuna temperatura ancora registrata oggi
                 </div>
@@ -339,18 +407,10 @@
 
         </div>
 
-        <div class="location">
-            Pista degli Abeti
-        </div>
-
-        <!-- TRE TOCCHI PER APRIRE LE STATISTICHE -->
-        <div class="city" id="schilpario">
-            Schilpario (BG)
-        </div>
-
     </div>
 
     <script>
+
         // Dati reali inviati da app.py
         const datiGrafico = {{ dati_grafico | default([], true) | tojson }};
 
@@ -371,7 +431,6 @@
 
             if (larghezza <= 0 || altezza <= 0) return;
 
-            // Disegno nitido anche sugli schermi Retina
             const pixelRatio = window.devicePixelRatio || 1;
 
             canvas.width = Math.round(larghezza * pixelRatio);
@@ -398,7 +457,6 @@
                 - margine.alto
                 - margine.basso;
 
-            // Dati validi, ordinati per ora
             const punti = (Array.isArray(datiGrafico)
                 ? datiGrafico : [])
                 .filter(p =>
@@ -411,11 +469,12 @@
                     Number(a.minuti) - Number(b.minuti)
                 );
 
-            // Scala verticale adattata alle temperature reali
+            // Scala verticale automatica
             let minimo = 0;
             let massimo = 5;
 
             if (punti.length > 0) {
+
                 const valori = punti.map(
                     p => Number(p.temperatura)
                 );
@@ -424,6 +483,7 @@
                 const maxReale = Math.max(...valori);
 
                 const intervallo = maxReale - minReale;
+
                 const margineTemperatura = Math.max(
                     1,
                     intervallo * 0.15
@@ -451,12 +511,13 @@
                 (massimo - temperatura) /
                 (massimo - minimo) * h;
 
-            // Griglia orizzontale e temperature
+            // Griglia orizzontale
             ctx.font = "11px Arial";
             ctx.textBaseline = "middle";
             ctx.textAlign = "right";
 
             for (let i = 0; i <= 4; i++) {
+
                 const valore = minimo +
                     (massimo - minimo) * i / 4;
 
@@ -464,12 +525,14 @@
 
                 ctx.strokeStyle = "#dce7ef";
                 ctx.lineWidth = 1;
+
                 ctx.beginPath();
                 ctx.moveTo(margine.sinistra, yy);
                 ctx.lineTo(margine.sinistra + w, yy);
                 ctx.stroke();
 
                 ctx.fillStyle = "#657584";
+
                 ctx.fillText(
                     valore.toFixed(1) + "°",
                     margine.sinistra - 5,
@@ -477,22 +540,25 @@
                 );
             }
 
-            // Ore fisse sull'asse orizzontale
+            // Ore della giornata
             ctx.textAlign = "center";
             ctx.textBaseline = "top";
 
             const ore = [0, 6, 12, 18, 24];
 
             ore.forEach(ora => {
+
                 const xx = x(ora * 60);
 
                 ctx.strokeStyle = "#edf1f5";
+
                 ctx.beginPath();
                 ctx.moveTo(xx, margine.alto);
                 ctx.lineTo(xx, margine.alto + h);
                 ctx.stroke();
 
                 ctx.fillStyle = "#657584";
+
                 ctx.fillText(
                     String(ora).padStart(2, "0") + ":00",
                     xx,
@@ -507,7 +573,7 @@
 
             empty.style.display = "none";
 
-            // Linea delle temperature reali
+            // Linea delle temperature
             ctx.beginPath();
             ctx.strokeStyle = "#0879bf";
             ctx.lineWidth = 2.5;
@@ -515,6 +581,7 @@
             ctx.lineCap = "round";
 
             punti.forEach((p, i) => {
+
                 const xx = x(Number(p.minuti));
                 const yy = y(Number(p.temperatura));
 
@@ -531,6 +598,7 @@
 
             // Punti delle rilevazioni
             punti.forEach(p => {
+
                 const xx = x(Number(p.minuti));
                 const yy = y(Number(p.temperatura));
 
@@ -547,7 +615,7 @@
 
         disegnaGrafico();
 
-        // Ridisegna se cambia la larghezza dello schermo
+        // Ridisegno in caso di rotazione dello schermo
         window.addEventListener("resize", disegnaGrafico);
 
         // Aggiornamento automatico ogni 5 minuti
@@ -577,6 +645,7 @@
                 }
             }
         );
+
     </script>
 
 </body>
