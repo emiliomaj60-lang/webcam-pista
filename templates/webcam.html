@@ -23,7 +23,7 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
-        /* Logo originale senza deformazioni */
+        /* Logo originale */
         .logo {
             display: block;
             width: auto;
@@ -40,13 +40,12 @@
             margin: 20px auto;
         }
 
-        /* Contenitore fotografia e filigrana */
+        /* Fotografia e filigrana */
         .webcam-wrapper {
             position: relative;
             width: 100%;
         }
 
-        /* Fotografia webcam */
         #webcam {
             display: block;
             width: 100%;
@@ -55,7 +54,6 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
 
-        /* Filigrana in alto a sinistra */
         .webcam-watermark {
             position: absolute;
             top: 12px;
@@ -74,10 +72,10 @@
             background: white;
         }
 
-        /* Riquadro principale meteo */
+        /* Riquadro meteo */
         .update-box {
-            margin-top: 20px;
-            padding: 15px;
+            margin-top: 15px;
+            padding: 12px;
             background: white;
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -86,22 +84,21 @@
         .weather-row {
             display: flex;
             justify-content: center;
-            gap: 15px;
+            gap: 12px;
         }
 
+        /* Box più bassi */
         .weather-item {
             flex: 1;
             min-width: 0;
-            padding: 16px 8px;
+            padding: 9px 8px;
             border-radius: 12px;
         }
 
-        /* Temperatura azzurra */
         .weather-item:first-child {
             background: #d6ecff;
         }
 
-        /* Umidita verde acqua */
         .weather-item:last-child {
             background: #d4f3eb;
         }
@@ -112,20 +109,62 @@
             color: #333;
         }
 
+        /* Valori ingranditi */
         .weather-value {
-            margin-top: 7px;
-            font-size: 30px;
+            margin-top: 3px;
+            font-size: 36px;
             font-weight: bold;
             color: #005c99;
+            white-space: nowrap;
         }
 
         .weather-item:last-child .weather-value {
             color: #00796b;
         }
 
+        /* Grafico temperature */
+        .chart-box {
+            margin-top: 12px;
+            padding: 12px 8px 8px;
+            background: #f8fbff;
+            border: 1px solid #e2edf5;
+            border-radius: 12px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #005c99;
+            margin-bottom: 3px;
+        }
+
+        .chart-subtitle {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 8px;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 180px;
+            width: 100%;
+        }
+
+        #temperature-chart {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-empty {
+            font-size: 13px;
+            color: #777;
+            padding: 8px 0;
+        }
+
         /* Ultimo aggiornamento */
         .update-title {
-            margin-top: 14px;
+            margin-top: 12px;
             font-size: 13px;
             color: #777;
         }
@@ -160,7 +199,7 @@
             }
 
             .weather-item {
-                padding: 16px 5px;
+                padding: 8px 4px;
             }
 
             .weather-title {
@@ -168,13 +207,25 @@
             }
 
             .weather-value {
-                font-size: 25px;
+                font-size: 32px;
             }
 
             .webcam-watermark {
                 top: 6px;
                 left: 6px;
                 width: 38%;
+            }
+
+            .chart-box {
+                padding: 10px 5px 6px;
+            }
+
+            .chart-area {
+                height: 150px;
+            }
+
+            .chart-title {
+                font-size: 15px;
             }
         }
     </style>
@@ -252,6 +303,32 @@
 
             </div>
 
+            <!-- GRAFICO DELLA GIORNATA -->
+            <div class="chart-box">
+
+                <div class="chart-title">
+                    Andamento temperatura
+                </div>
+
+                <div class="chart-subtitle">
+                    Oggi · dalle 00:00 alle 24:00
+                </div>
+
+                <div class="chart-area">
+                    <canvas
+                        id="temperature-chart"
+                        role="img"
+                        aria-label="Grafico della temperatura registrata durante la giornata">
+                    </canvas>
+                </div>
+
+                <div class="chart-empty" id="chart-empty"
+                     style="display:none;">
+                    Nessuna temperatura ancora registrata oggi
+                </div>
+
+            </div>
+
             <div class="update-title">
                 Ultimo aggiornamento
             </div>
@@ -274,6 +351,205 @@
     </div>
 
     <script>
+        // Dati reali inviati da app.py
+        const datiGrafico = {{ dati_grafico | default([], true) | tojson }};
+
+        function disegnaGrafico() {
+
+            const canvas = document.getElementById(
+                "temperature-chart"
+            );
+
+            const contenitore = canvas.parentElement;
+            const empty = document.getElementById("chart-empty");
+            const ctx = canvas.getContext("2d");
+
+            if (!ctx) return;
+
+            const larghezza = contenitore.clientWidth;
+            const altezza = contenitore.clientHeight;
+
+            if (larghezza <= 0 || altezza <= 0) return;
+
+            // Disegno nitido anche sugli schermi Retina
+            const pixelRatio = window.devicePixelRatio || 1;
+
+            canvas.width = Math.round(larghezza * pixelRatio);
+            canvas.height = Math.round(altezza * pixelRatio);
+
+            ctx.setTransform(
+                pixelRatio, 0, 0, pixelRatio, 0, 0
+            );
+
+            ctx.clearRect(0, 0, larghezza, altezza);
+
+            const margine = {
+                sinistra: 43,
+                destra: 10,
+                alto: 12,
+                basso: 28
+            };
+
+            const w = larghezza
+                - margine.sinistra
+                - margine.destra;
+
+            const h = altezza
+                - margine.alto
+                - margine.basso;
+
+            // Dati validi, ordinati per ora
+            const punti = (Array.isArray(datiGrafico)
+                ? datiGrafico : [])
+                .filter(p =>
+                    Number.isFinite(Number(p.minuti)) &&
+                    Number.isFinite(Number(p.temperatura)) &&
+                    Number(p.minuti) >= 0 &&
+                    Number(p.minuti) < 1440
+                )
+                .sort((a, b) =>
+                    Number(a.minuti) - Number(b.minuti)
+                );
+
+            // Scala verticale adattata alle temperature reali
+            let minimo = 0;
+            let massimo = 5;
+
+            if (punti.length > 0) {
+                const valori = punti.map(
+                    p => Number(p.temperatura)
+                );
+
+                const minReale = Math.min(...valori);
+                const maxReale = Math.max(...valori);
+
+                const intervallo = maxReale - minReale;
+                const margineTemperatura = Math.max(
+                    1,
+                    intervallo * 0.15
+                );
+
+                minimo = Math.floor(
+                    minReale - margineTemperatura
+                );
+
+                massimo = Math.ceil(
+                    maxReale + margineTemperatura
+                );
+            }
+
+            if (massimo <= minimo) {
+                massimo = minimo + 2;
+            }
+
+            const x = minuti =>
+                margine.sinistra +
+                (minuti / 1440) * w;
+
+            const y = temperatura =>
+                margine.alto +
+                (massimo - temperatura) /
+                (massimo - minimo) * h;
+
+            // Griglia orizzontale e temperature
+            ctx.font = "11px Arial";
+            ctx.textBaseline = "middle";
+            ctx.textAlign = "right";
+
+            for (let i = 0; i <= 4; i++) {
+                const valore = minimo +
+                    (massimo - minimo) * i / 4;
+
+                const yy = y(valore);
+
+                ctx.strokeStyle = "#dce7ef";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(margine.sinistra, yy);
+                ctx.lineTo(margine.sinistra + w, yy);
+                ctx.stroke();
+
+                ctx.fillStyle = "#657584";
+                ctx.fillText(
+                    valore.toFixed(1) + "°",
+                    margine.sinistra - 5,
+                    yy
+                );
+            }
+
+            // Ore fisse sull'asse orizzontale
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+
+            const ore = [0, 6, 12, 18, 24];
+
+            ore.forEach(ora => {
+                const xx = x(ora * 60);
+
+                ctx.strokeStyle = "#edf1f5";
+                ctx.beginPath();
+                ctx.moveTo(xx, margine.alto);
+                ctx.lineTo(xx, margine.alto + h);
+                ctx.stroke();
+
+                ctx.fillStyle = "#657584";
+                ctx.fillText(
+                    String(ora).padStart(2, "0") + ":00",
+                    xx,
+                    margine.alto + h + 7
+                );
+            });
+
+            if (punti.length === 0) {
+                empty.style.display = "block";
+                return;
+            }
+
+            empty.style.display = "none";
+
+            // Linea delle temperature reali
+            ctx.beginPath();
+            ctx.strokeStyle = "#0879bf";
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+
+            punti.forEach((p, i) => {
+                const xx = x(Number(p.minuti));
+                const yy = y(Number(p.temperatura));
+
+                if (i === 0) {
+                    ctx.moveTo(xx, yy);
+                } else {
+                    ctx.lineTo(xx, yy);
+                }
+            });
+
+            if (punti.length > 1) {
+                ctx.stroke();
+            }
+
+            // Punti delle rilevazioni
+            punti.forEach(p => {
+                const xx = x(Number(p.minuti));
+                const yy = y(Number(p.temperatura));
+
+                ctx.beginPath();
+                ctx.arc(xx, yy, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = "#0879bf";
+                ctx.fill();
+
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+        }
+
+        disegnaGrafico();
+
+        // Ridisegna se cambia la larghezza dello schermo
+        window.addEventListener("resize", disegnaGrafico);
+
         // Aggiornamento automatico ogni 5 minuti
         setTimeout(() => {
             location.reload();
