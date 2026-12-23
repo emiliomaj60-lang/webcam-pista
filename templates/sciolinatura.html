@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -59,24 +60,62 @@
             gap: 13px;
         }
 
-        .metric {
-            background: #e3f1fb;
-            padding: 15px;
-            border-radius: 10px;
+        /* METEO COMPATTO */
+        .meteo-compatto {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
         }
 
-        .metric:nth-child(2) {
+        .meteo-box {
+            background: #e3f1fb;
+            border-radius: 10px;
+            padding: 12px;
+            min-width: 0;
+        }
+
+        .meteo-box.umidita {
             background: #e2f5eb;
         }
 
-        .metric strong {
-            display: block;
-            font-size: 28px;
-            margin-top: 6px;
+        .meteo-titolo {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
         }
 
-        .metric small {
-            color: #637b8a;
+        .meteo-riga {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meteo-valore {
+            flex: 1;
+            min-width: 0;
+            font-size: 25px;
+            font-weight: bold;
+            color: #005c99;
+            white-space: nowrap;
+        }
+
+        .umidita .meteo-valore {
+            color: #00796b;
+        }
+
+        .meteo-modifica {
+            width: 65px;
+            flex-shrink: 0;
+        }
+
+        .meteo-modifica input {
+            width: 100%;
+            padding: 7px 3px;
+            font-size: 15px;
+            text-align: center;
+            border: 1px solid #b9ccd8;
+            border-radius: 7px;
+            background: white;
         }
 
         label {
@@ -191,7 +230,6 @@
 
         /* SMARTPHONE */
         @media (max-width: 600px) {
-
             header {
                 padding: 12px 14px;
             }
@@ -215,12 +253,33 @@
                 gap: 8px;
             }
 
-            .metric {
-                padding: 10px;
+            .meteo-compatto {
+                gap: 7px;
             }
 
-            .metric strong {
-                font-size: 24px;
+            .meteo-box {
+                padding: 9px 6px;
+            }
+
+            .meteo-titolo {
+                font-size: 12px;
+            }
+
+            .meteo-valore {
+                font-size: 21px;
+            }
+
+            .meteo-riga {
+                gap: 4px;
+            }
+
+            .meteo-modifica {
+                width: 55px;
+            }
+
+            .meteo-modifica input {
+                font-size: 14px;
+                padding: 7px 2px;
             }
 
             h2 {
@@ -238,7 +297,6 @@
                 font-size: 14px;
             }
 
-            input,
             select {
                 padding: 10px 7px;
             }
@@ -266,6 +324,10 @@
             .grid {
                 grid-template-columns: 1fr;
             }
+
+            .meteo-compatto {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -279,58 +341,73 @@
 
     <main class="wrap">
 
-        <!-- DATI METEO ECOWITT -->
+        <!-- DATI METEO COMPATTI -->
         <section class="card">
 
             <h2>Condizioni meteo</h2>
 
-            <div class="grid">
+            <div class="meteo-compatto">
 
-                <div class="metric">
-                    Temperatura aria
-                    <strong id="vtemp">-- °C</strong>
-                    <small>Ecowitt</small>
+                <!-- TEMPERATURA -->
+                <div class="meteo-box">
+
+                    <div class="meteo-titolo">
+                        Temperatura aria
+                    </div>
+
+                    <div class="meteo-riga">
+
+                        <div class="meteo-valore">
+                            {% if temperature is defined and temperature is not none %}
+                                {{ temperature }}°
+                            {% else %}
+                                --°
+                            {% endif %}
+                        </div>
+
+                        <div class="meteo-modifica">
+                            <input
+                                id="temp"
+                                type="number"
+                                step="0.1"
+                                aria-label="Modifica temperatura"
+                                value="{{ temperature if temperature is defined and temperature is not none else '' }}">
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div class="metric">
-                    Umidità relativa
-                    <strong id="vhum">-- %</strong>
-                    <small>Ecowitt</small>
-                </div>
+                <!-- UMIDITA -->
+                <div class="meteo-box umidita">
 
-            </div>
+                    <div class="meteo-titolo">
+                        Umidità
+                    </div>
 
-            <p class="muted">
-                Valori ricevuti dalla stazione meteo.
-                Puoi modificarli temporaneamente
-                per simulare condizioni diverse.
-            </p>
+                    <div class="meteo-riga">
 
-            <div class="grid">
+                        <div class="meteo-valore">
+                            {% if humidity is defined and humidity is not none %}
+                                {{ humidity }}%
+                            {% else %}
+                                --%
+                            {% endif %}
+                        </div>
 
-                <div>
-                    <label for="temp">
-                        Temperatura aria (°C)
-                    </label>
+                        <div class="meteo-modifica">
+                            <input
+                                id="hum"
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="1"
+                                aria-label="Modifica umidità"
+                                value="{{ humidity if humidity is defined and humidity is not none else '' }}">
+                        </div>
 
-                    <input
-                        id="temp"
-                        type="number"
-                        step="0.1"
-                        value="{{ temperature if temperature is defined and temperature is not none else '' }}">
-                </div>
+                    </div>
 
-                <div>
-                    <label for="hum">
-                        Umidità relativa (%)
-                    </label>
-
-                    <input
-                        id="hum"
-                        type="number"
-                        min="0"
-                        max="100"
-                        value="{{ humidity if humidity is defined and humidity is not none else '' }}">
                 </div>
 
             </div>
@@ -472,13 +549,6 @@
         function mostra() {
 
             const temp = elemento("temp").value;
-            const hum = elemento("hum").value;
-
-            elemento("vtemp").textContent =
-                temp === "" ? "-- °C" : temp + " °C";
-
-            elemento("vhum").textContent =
-                hum === "" ? "-- %" : hum + " %";
 
             const risultato = elemento("risultato");
 
