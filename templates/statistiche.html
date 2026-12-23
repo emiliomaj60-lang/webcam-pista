@@ -54,19 +54,42 @@
             color: #777;
         }
 
-        .ritorno {
-            display: inline-block;
+        .pulsanti {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
             margin-top: 30px;
+        }
+
+        .ritorno,
+        .sciolinatura {
+            display: inline-block;
+            width: 210px;
+            max-width: 100%;
+            box-sizing: border-box;
             padding: 12px 20px;
-            background: #005c99;
             color: white;
             text-decoration: none;
             border-radius: 8px;
             font-size: 15px;
         }
 
+        .ritorno {
+            background: #005c99;
+        }
+
         .ritorno:hover {
             background: #004577;
+        }
+
+        /* Nuovo pulsante sciolinatura */
+        .sciolinatura {
+            background: #238451;
+        }
+
+        .sciolinatura:hover {
+            background: #17663d;
         }
     </style>
 </head>
@@ -93,9 +116,19 @@
             Un conteggio per browser al giorno
         </div>
 
-        <a class="ritorno" href="/">
-            Torna alla webcam
-        </a>
+        <div class="pulsanti">
+
+            <!-- NUOVO PULSANTE -->
+            /sciolinatura
+                Sciolinatura
+            </a>
+
+            <!-- PULSANTE ORIGINALE -->
+            /
+                Torna alla webcam
+            </a>
+
+        </div>
 
     </div>
 
