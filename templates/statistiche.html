@@ -61,27 +61,17 @@
             margin-top: 30px;
         }
 
-        .ritorno,
-        .sciolinatura {
-            display: inline-block;
+        .pulsanti button {
             width: 210px;
             max-width: 100%;
-            box-sizing: border-box;
             padding: 12px 20px;
-            color: white;
-            text-decoration: none;
+            border: none;
             border-radius: 8px;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
             font-size: 15px;
             font-weight: bold;
-            text-align: center;
-        }
-
-        .ritorno {
-            background: #005c99;
-        }
-
-        .ritorno:hover {
-            background: #004577;
+            cursor: pointer;
         }
 
         .sciolinatura {
@@ -90,6 +80,14 @@
 
         .sciolinatura:hover {
             background: #17663d;
+        }
+
+        .ritorno {
+            background: #005c99;
+        }
+
+        .ritorno:hover {
+            background: #004577;
         }
     </style>
 </head>
@@ -119,14 +117,20 @@
         <div class="pulsanti">
 
             <!-- PULSANTE VERDE SCIOLINATURA -->
-            /sciolinatura
+            <button
+                type="button"
+                class="sciolinatura"
+                onclick="window.location.href='/sciolinatura'">
                 Sciolinatura
-            </a>
+            </button>
 
             <!-- PULSANTE BLU WEBCAM -->
-            /
+            <button
+                type="button"
+                class="ritorno"
+                onclick="window.location.href='/'">
                 Torna alla webcam
-            </a>
+            </button>
 
         </div>
 
