@@ -261,6 +261,44 @@ def statistiche():
         data_oggi=ora_italiana().strftime("%d/%m/%Y")
     )
 
+# PAGINA SCIOLINATURA
+
+@app.route("/sciolinatura")
+def sciolinatura():
+
+    temperature = None
+    humidity = None
+
+    # Lettura meteo associato all'ultima fotografia
+    if (
+        os.path.isfile(IMAGE_FILE)
+        and os.path.isfile(WEATHER_FILE)
+    ):
+
+        try:
+            photo_id = os.stat(IMAGE_FILE).st_mtime_ns
+
+            with open(
+                WEATHER_FILE,
+                "r",
+                encoding="utf-8"
+            ) as f:
+                weather = json.load(f)
+
+            if weather.get("photo_id") == photo_id:
+                temperature = weather.get("temperature")
+                humidity = weather.get("humidity")
+
+        except (OSError, ValueError, TypeError, AttributeError):
+            app.logger.exception(
+                "Errore lettura meteo sciolinatura"
+            )
+
+    return render_template(
+        "sciolinatura.html",
+        temperature=temperature,
+        humidity=humidity
+    )
 
 # VISUALIZZAZIONE FOTO
 
