@@ -1,10 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Sciolinatura - Pista degli Abeti</title>
 
@@ -150,28 +148,45 @@
             line-height: 1.5;
         }
 
-        .warning {
-            background: #fff8e9;
-            border-left: 4px solid #d5a344;
-            padding: 12px;
-            border-radius: 7px;
-            line-height: 1.5;
-        }
-
         p {
             line-height: 1.5;
         }
 
-        .back {
-            display: block;
-            width: fit-content;
-            margin: 20px auto;
-            padding: 12px 20px;
-            background: #005c99;
-            color: white;
-            text-decoration: none;
+        /* PULSANTI DI NAVIGAZIONE */
+        .pulsanti-navigazione {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0 30px;
+        }
+
+        .pulsanti-navigazione button {
+            width: 230px;
+            max-width: 100%;
+            padding: 13px 18px;
+            border: none;
             border-radius: 9px;
+            color: white;
+            font-size: 15px;
             font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-statistiche {
+            background: #238451;
+        }
+
+        .btn-statistiche:hover {
+            background: #17663d;
+        }
+
+        .btn-webcam {
+            background: #005c99;
+        }
+
+        .btn-webcam:hover {
+            background: #004577;
         }
 
         /* SMARTPHONE */
@@ -240,6 +255,10 @@
 
             .muted {
                 font-size: 12px;
+            }
+
+            .pulsanti-navigazione {
+                margin-top: 15px;
             }
         }
 
@@ -383,30 +402,24 @@
 
         </section>
 
-        <!-- INFORMAZIONI -->
-        <section class="card">
+        <!-- PULSANTI PER TORNARE INDIETRO -->
+        <div class="pulsanti-navigazione">
 
-            <h2>Come leggere il risultato</h2>
+            <button
+                type="button"
+                class="btn-statistiche"
+                onclick="window.location.href='/statistiche'">
+                Torna alle statistiche
+            </button>
 
-            <p>
-                I prodotti indicati provengono dalla tabella
-                Tipo 1. La selezione dipende dalla temperatura
-                dell'aria e dal tipo di neve.
-            </p>
+            <button
+                type="button"
+                class="btn-webcam"
+                onclick="window.location.href='/'">
+                Torna alla webcam
+            </button>
 
-            <div class="warning">
-                <strong>Attenzione:</strong>
-                i consigli sono indicativi. La temperatura
-                della neve, l'umidità effettiva e le condizioni
-                della pista possono modificare la scelta.
-                Verificare sempre con una prova sulla neve.
-            </div>
-
-        </section>
-
-        /statistiche
-            Torna alle statistiche
-        </a>
+        </div>
 
     </main>
 
@@ -418,132 +431,36 @@
         const dati = {
 
             nuova: [
-                {
-                    max: -10,
-                    um: "Asciutta",
-                    prod: "P15 - P20 - P36"
-                },
-                {
-                    max: -5,
-                    um: "Asciutta",
-                    prod: "P36 - P34 - P30 - P38"
-                },
-                {
-                    max: -2,
-                    um: "Asciutta",
-                    prod: "P30 - P38 - P28 - P32 - P46"
-                },
-                {
-                    max: 0,
-                    um: "Poco umida",
-                    prod: "P28 - P32 - P46"
-                },
-                {
-                    max: 0.01,
-                    um: "Umida (0 °C)",
-                    prod: "P46 - P40 - P42 oppure K60"
-                },
-                {
-                    max: 2,
-                    um: "Umida",
-                    prod: "P42 - P52 - P50 oppure K60 - K70"
-                },
-                {
-                    max: 5,
-                    um: "Bagnata",
-                    prod: "K60 - K70"
-                },
-                {
-                    max: Infinity,
-                    um: "Molto bagnata",
-                    prod: "K60 - K70 - K80"
-                }
+                { max: -10, um: "Asciutta", prod: "P15 - P20 - P36" },
+                { max: -5, um: "Asciutta", prod: "P36 - P34 - P30 - P38" },
+                { max: -2, um: "Asciutta", prod: "P30 - P38 - P28 - P32 - P46" },
+                { max: 0, um: "Poco umida", prod: "P28 - P32 - P46" },
+                { max: 0.01, um: "Umida (0 °C)", prod: "P46 - P40 - P42 oppure K60" },
+                { max: 2, um: "Umida", prod: "P42 - P52 - P50 oppure K60 - K70" },
+                { max: 5, um: "Bagnata", prod: "K60 - K70" },
+                { max: Infinity, um: "Molto bagnata", prod: "K60 - K70 - K80" }
             ],
 
             poco: [
-                {
-                    max: -10,
-                    um: "Asciutta",
-                    prod: "Base P70 o P36 + P15 - P20 - P36"
-                },
-                {
-                    max: -5,
-                    um: "Asciutta",
-                    prod: "Base P70 o P36 + P36 - P34 - P30 - P38"
-                },
-                {
-                    max: -2,
-                    um: "Asciutta",
-                    prod: "Base P70 o P38 + P30 - P38 - P28 - P32 - P46"
-                },
-                {
-                    max: 0,
-                    um: "Poco umida",
-                    prod: "Base P70 o P46 + P28 - P32 - P46"
-                },
-                {
-                    max: 0.01,
-                    um: "Umida (0 °C)",
-                    prod: null
-                },
-                {
-                    max: 2,
-                    um: "Umida",
-                    prod: "Base K20 + Mix K40 + K50"
-                },
-                {
-                    max: 5,
-                    um: "Bagnata",
-                    prod: "Mix K40 + K46"
-                },
-                {
-                    max: Infinity,
-                    um: "Molto bagnata",
-                    prod: "Mix K40 + K46 + K80"
-                }
+                { max: -10, um: "Asciutta", prod: "Base P70 o P36 + P15 - P20 - P36" },
+                { max: -5, um: "Asciutta", prod: "Base P70 o P36 + P36 - P34 - P30 - P38" },
+                { max: -2, um: "Asciutta", prod: "Base P70 o P38 + P30 - P38 - P28 - P32 - P46" },
+                { max: 0, um: "Poco umida", prod: "Base P70 o P46 + P28 - P32 - P46" },
+                { max: 0.01, um: "Umida (0 °C)", prod: null },
+                { max: 2, um: "Umida", prod: "Base K20 + Mix K40 + K50" },
+                { max: 5, um: "Bagnata", prod: "Mix K40 + K46" },
+                { max: Infinity, um: "Molto bagnata", prod: "Mix K40 + K46 + K80" }
             ],
 
             vecchia: [
-                {
-                    max: -10,
-                    um: "Asciutta",
-                    prod: "Base K10 + Mix K36 + K46 - Coprire con P36 - P30"
-                },
-                {
-                    max: -5,
-                    um: "Asciutta",
-                    prod: "Base K10 + Mix K30 + K46 + K76 - Coprire con P38"
-                },
-                {
-                    max: -2,
-                    um: "Asciutta",
-                    prod: "Base K20 + Mix K30 + K40 + K76 - Coprire con P28"
-                },
-                {
-                    max: 0,
-                    um: "Poco umida",
-                    prod: "Base K20 + Mix K40 + K52 - Coprire con P46"
-                },
-                {
-                    max: 0.01,
-                    um: "Umida (0 °C)",
-                    prod: "Base K36 + K70 + K40 + K50"
-                },
-                {
-                    max: 2,
-                    um: "Umida",
-                    prod: "Base K36 + K70 + K46 + K50"
-                },
-                {
-                    max: 5,
-                    um: "Bagnata",
-                    prod: "Mix K46 + K40"
-                },
-                {
-                    max: Infinity,
-                    um: "Molto bagnata",
-                    prod: "Mix K46 + K40 + K80"
-                }
+                { max: -10, um: "Asciutta", prod: "Base K10 + Mix K36 + K46 - Coprire con P36 - P30" },
+                { max: -5, um: "Asciutta", prod: "Base K10 + Mix K30 + K46 + K76 - Coprire con P38" },
+                { max: -2, um: "Asciutta", prod: "Base K20 + Mix K30 + K40 + K76 - Coprire con P28" },
+                { max: 0, um: "Poco umida", prod: "Base K20 + Mix K40 + K52 - Coprire con P46" },
+                { max: 0.01, um: "Umida (0 °C)", prod: "Base K36 + K70 + K40 + K50" },
+                { max: 2, um: "Umida", prod: "Base K36 + K70 + K46 + K50" },
+                { max: 5, um: "Bagnata", prod: "Mix K46 + K40" },
+                { max: Infinity, um: "Molto bagnata", prod: "Mix K46 + K40 + K80" }
             ]
         };
 
@@ -592,9 +509,7 @@
             }
 
             const valore = Number(temp);
-
             const tipoNeve = elemento("neve").value;
-
             const righe = dati[tipoNeve];
 
             const riga = (
@@ -650,28 +565,12 @@
             }
 
             risultato.innerHTML = `
-                <h2>
-                    Scioline consigliate · Classica
-                </h2>
+                <h2>Scioline consigliate · Classica</h2>
 
-                <p>
-                    <strong>Marca:</strong> Tipo 1
-                </p>
-
-                <p>
-                    <strong>Tipo neve:</strong>
-                    ${nomeNeve}
-                </p>
-
-                <p>
-                    <strong>Temperatura:</strong>
-                    ${fascia}
-                </p>
-
-                <p>
-                    <strong>Condizione:</strong>
-                    ${riga.um}
-                </p>
+                <p><strong>Marca:</strong> Tipo 1</p>
+                <p><strong>Tipo neve:</strong> ${nomeNeve}</p>
+                <p><strong>Temperatura:</strong> ${fascia}</p>
+                <p><strong>Condizione:</strong> ${riga.um}</p>
 
                 ${prodotti}
 
@@ -716,12 +615,7 @@
         );
 
         ["temp", "hum", "neve"].forEach(id => {
-
-            elemento(id).addEventListener(
-                "input",
-                mostra
-            );
-
+            elemento(id).addEventListener("input", mostra);
         });
 
         mostra();
