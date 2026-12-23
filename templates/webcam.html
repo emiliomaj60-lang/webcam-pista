@@ -443,8 +443,8 @@
             ctx.clearRect(0, 0, larghezza, altezza);
 
             const margine = {
-                sinistra: 43,
-                destra: 10,
+                sinistra: 35,
+                destra: 2,
                 alto: 12,
                 basso: 28
             };
@@ -596,20 +596,16 @@
                 ctx.stroke();
             }
 
-            // Punti delle rilevazioni
+            // Punti delle rilevazioni piccoli come la linea
             punti.forEach(p => {
 
                 const xx = x(Number(p.minuti));
                 const yy = y(Number(p.temperatura));
 
                 ctx.beginPath();
-                ctx.arc(xx, yy, 3.5, 0, Math.PI * 2);
+                ctx.arc(xx, yy, 1.25, 0, Math.PI * 2);
                 ctx.fillStyle = "#0879bf";
                 ctx.fill();
-
-                ctx.strokeStyle = "#ffffff";
-                ctx.lineWidth = 1;
-                ctx.stroke();
             });
         }
 
