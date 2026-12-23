@@ -1,0 +1,732 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sciolinatura - Pista degli Abeti</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eef4f8;
+            color: #183549;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            background: white;
+            padding: 17px 22px;
+            border-bottom: 1px solid #dce5eb;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        header p {
+            margin: 5px 0;
+            color: #657c8a;
+        }
+
+        .wrap {
+            max-width: 1050px;
+            margin: 20px auto;
+            padding: 0 14px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #dce6ed;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin: 0 0 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .metric {
+            background: #e3f1fb;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .metric:nth-child(2) {
+            background: #e2f5eb;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 28px;
+            margin-top: 6px;
+        }
+
+        .metric small {
+            color: #637b8a;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 11px;
+            font-size: 16px;
+            border: 1px solid #b9ccd8;
+            border-radius: 9px;
+            background: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        button {
+            cursor: pointer;
+            border: 1px solid #aac5d8;
+            background: white;
+            color: #175477;
+            border-radius: 9px;
+            padding: 11px 16px;
+            font-size: 15px;
+        }
+
+        button.active {
+            background: #0879bf;
+            color: white;
+            border-color: #0879bf;
+        }
+
+        .result {
+            background: #f0f8fe;
+            border-left: 4px solid #0879bf;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 17px;
+        }
+
+        .products {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .product {
+            font-size: 18px;
+            font-weight: bold;
+            background: white;
+            border: 1px solid #b5d9f0;
+            border-radius: 9px;
+            padding: 9px 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .muted {
+            color: #637b8a;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .warning {
+            background: #fff8e9;
+            border-left: 4px solid #d5a344;
+            padding: 12px;
+            border-radius: 7px;
+            line-height: 1.5;
+        }
+
+        p {
+            line-height: 1.5;
+        }
+
+        .back {
+            display: block;
+            width: fit-content;
+            margin: 20px auto;
+            padding: 12px 20px;
+            background: #005c99;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        /* SMARTPHONE */
+        @media (max-width: 600px) {
+
+            header {
+                padding: 12px 14px;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
+
+            .wrap {
+                margin: 10px auto;
+                padding: 0 9px;
+            }
+
+            .card {
+                padding: 12px;
+                margin-bottom: 10px;
+                border-radius: 11px;
+            }
+
+            .grid {
+                gap: 8px;
+            }
+
+            .metric {
+                padding: 10px;
+            }
+
+            .metric strong {
+                font-size: 24px;
+            }
+
+            h2 {
+                font-size: 17px;
+                margin-bottom: 10px;
+            }
+
+            .tabs {
+                gap: 7px;
+            }
+
+            .tabs button {
+                flex: 1;
+                padding: 11px 6px;
+                font-size: 14px;
+            }
+
+            input,
+            select {
+                padding: 10px 7px;
+            }
+
+            .product {
+                font-size: 16px;
+                padding: 9px;
+            }
+
+            .result {
+                padding: 12px;
+                margin-top: 12px;
+            }
+
+            .muted {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Consigli sciolinatura</h1>
+        <p>Pista degli Abeti · Schilpario (BG)</p>
+    </header>
+
+    <main class="wrap">
+
+        <!-- DATI METEO ECOWITT -->
+        <section class="card">
+
+            <h2>Condizioni meteo</h2>
+
+            <div class="grid">
+
+                <div class="metric">
+                    Temperatura aria
+                    <strong id="vtemp">-- °C</strong>
+                    <small>Ecowitt</small>
+                </div>
+
+                <div class="metric">
+                    Umidità relativa
+                    <strong id="vhum">-- %</strong>
+                    <small>Ecowitt</small>
+                </div>
+
+            </div>
+
+            <p class="muted">
+                Valori ricevuti dalla stazione meteo.
+                Puoi modificarli temporaneamente
+                per simulare condizioni diverse.
+            </p>
+
+            <div class="grid">
+
+                <div>
+                    <label for="temp">
+                        Temperatura aria (°C)
+                    </label>
+
+                    <input
+                        id="temp"
+                        type="number"
+                        step="0.1"
+                        value="{{ temperature if temperature is defined and temperature is not none else '' }}">
+                </div>
+
+                <div>
+                    <label for="hum">
+                        Umidità relativa (%)
+                    </label>
+
+                    <input
+                        id="hum"
+                        type="number"
+                        min="0"
+                        max="100"
+                        value="{{ humidity if humidity is defined and humidity is not none else '' }}">
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SCELTA TECNICA -->
+        <section class="card">
+
+            <h2>Tecnica e condizioni neve</h2>
+
+            <div class="tabs">
+
+                <button
+                    id="classica"
+                    class="active"
+                    type="button">
+                    Tecnica classica
+                </button>
+
+                <button
+                    id="skating"
+                    type="button">
+                    Skating
+                </button>
+
+            </div>
+
+            <div class="grid">
+
+                <div>
+                    <label for="neve">
+                        Tipo di neve
+                    </label>
+
+                    <select id="neve">
+                        <option value="nuova">
+                            Cadente o nuova
+                        </option>
+                        <option value="poco">
+                            Poco trasformata
+                        </option>
+                        <option value="vecchia">
+                            Trasformata
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="marca">
+                        Marca scioline
+                    </label>
+
+                    <select id="marca">
+                        <option value="tipo1">Tipo 1</option>
+                        <option disabled>Tipo 2 (in arrivo)</option>
+                        <option disabled>Tipo 3 (in arrivo)</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- RISULTATI -->
+            <div
+                id="risultato"
+                class="result"
+                aria-live="polite">
+            </div>
+
+        </section>
+
+        <!-- INFORMAZIONI -->
+        <section class="card">
+
+            <h2>Come leggere il risultato</h2>
+
+            <p>
+                I prodotti indicati provengono dalla tabella
+                Tipo 1. La selezione dipende dalla temperatura
+                dell'aria e dal tipo di neve.
+            </p>
+
+            <div class="warning">
+                <strong>Attenzione:</strong>
+                i consigli sono indicativi. La temperatura
+                della neve, l'umidità effettiva e le condizioni
+                della pista possono modificare la scelta.
+                Verificare sempre con una prova sulla neve.
+            </div>
+
+        </section>
+
+        /statistiche
+            Torna alle statistiche
+        </a>
+
+    </main>
+
+    <script>
+
+        // TABELLA SCIOLINE TIPO 1
+        // Prodotti per la tenuta nella tecnica classica
+
+        const dati = {
+
+            nuova: [
+                {
+                    max: -10,
+                    um: "Asciutta",
+                    prod: "P15 - P20 - P36"
+                },
+                {
+                    max: -5,
+                    um: "Asciutta",
+                    prod: "P36 - P34 - P30 - P38"
+                },
+                {
+                    max: -2,
+                    um: "Asciutta",
+                    prod: "P30 - P38 - P28 - P32 - P46"
+                },
+                {
+                    max: 0,
+                    um: "Poco umida",
+                    prod: "P28 - P32 - P46"
+                },
+                {
+                    max: 0.01,
+                    um: "Umida (0 °C)",
+                    prod: "P46 - P40 - P42 oppure K60"
+                },
+                {
+                    max: 2,
+                    um: "Umida",
+                    prod: "P42 - P52 - P50 oppure K60 - K70"
+                },
+                {
+                    max: 5,
+                    um: "Bagnata",
+                    prod: "K60 - K70"
+                },
+                {
+                    max: Infinity,
+                    um: "Molto bagnata",
+                    prod: "K60 - K70 - K80"
+                }
+            ],
+
+            poco: [
+                {
+                    max: -10,
+                    um: "Asciutta",
+                    prod: "Base P70 o P36 + P15 - P20 - P36"
+                },
+                {
+                    max: -5,
+                    um: "Asciutta",
+                    prod: "Base P70 o P36 + P36 - P34 - P30 - P38"
+                },
+                {
+                    max: -2,
+                    um: "Asciutta",
+                    prod: "Base P70 o P38 + P30 - P38 - P28 - P32 - P46"
+                },
+                {
+                    max: 0,
+                    um: "Poco umida",
+                    prod: "Base P70 o P46 + P28 - P32 - P46"
+                },
+                {
+                    max: 0.01,
+                    um: "Umida (0 °C)",
+                    prod: null
+                },
+                {
+                    max: 2,
+                    um: "Umida",
+                    prod: "Base K20 + Mix K40 + K50"
+                },
+                {
+                    max: 5,
+                    um: "Bagnata",
+                    prod: "Mix K40 + K46"
+                },
+                {
+                    max: Infinity,
+                    um: "Molto bagnata",
+                    prod: "Mix K40 + K46 + K80"
+                }
+            ],
+
+            vecchia: [
+                {
+                    max: -10,
+                    um: "Asciutta",
+                    prod: "Base K10 + Mix K36 + K46 - Coprire con P36 - P30"
+                },
+                {
+                    max: -5,
+                    um: "Asciutta",
+                    prod: "Base K10 + Mix K30 + K46 + K76 - Coprire con P38"
+                },
+                {
+                    max: -2,
+                    um: "Asciutta",
+                    prod: "Base K20 + Mix K30 + K40 + K76 - Coprire con P28"
+                },
+                {
+                    max: 0,
+                    um: "Poco umida",
+                    prod: "Base K20 + Mix K40 + K52 - Coprire con P46"
+                },
+                {
+                    max: 0.01,
+                    um: "Umida (0 °C)",
+                    prod: "Base K36 + K70 + K40 + K50"
+                },
+                {
+                    max: 2,
+                    um: "Umida",
+                    prod: "Base K36 + K70 + K46 + K50"
+                },
+                {
+                    max: 5,
+                    um: "Bagnata",
+                    prod: "Mix K46 + K40"
+                },
+                {
+                    max: Infinity,
+                    um: "Molto bagnata",
+                    prod: "Mix K46 + K40 + K80"
+                }
+            ]
+        };
+
+        let tecnica = "classica";
+
+        const elemento = id =>
+            document.getElementById(id);
+
+        function mostra() {
+
+            const temp = elemento("temp").value;
+            const hum = elemento("hum").value;
+
+            elemento("vtemp").textContent =
+                temp === "" ? "-- °C" : temp + " °C";
+
+            elemento("vhum").textContent =
+                hum === "" ? "-- %" : hum + " %";
+
+            const risultato = elemento("risultato");
+
+            if (
+                temp === "" ||
+                !Number.isFinite(Number(temp))
+            ) {
+                risultato.textContent =
+                    "Temperatura non disponibile.";
+                return;
+            }
+
+            if (tecnica === "skating") {
+
+                risultato.innerHTML = `
+                    <h2>Skating · Tipo 1</h2>
+                    <p>
+                        Per lo skating servono scioline
+                        di scorrimento.
+                    </p>
+                    <p class="muted">
+                        In attesa della tabella specifica
+                        per i prodotti di scorrimento.
+                    </p>
+                `;
+
+                return;
+            }
+
+            const valore = Number(temp);
+
+            const tipoNeve = elemento("neve").value;
+
+            const righe = dati[tipoNeve];
+
+            const riga = (
+                valore === 0
+                    ? righe[4]
+                    : valore === 5
+                        ? righe[6]
+                        : righe.find(r => valore < r.max)
+            ) || righe[righe.length - 1];
+
+            let fascia;
+
+            if (valore < -10) {
+                fascia = "Inferiore a -10 °C";
+            } else if (valore < -5) {
+                fascia = "Da -10 a -5 °C";
+            } else if (valore < -2) {
+                fascia = "Da -5 a -2 °C";
+            } else if (valore < 0) {
+                fascia = "Da -2 a 0 °C";
+            } else if (valore === 0) {
+                fascia = "0 °C";
+            } else if (valore < 2) {
+                fascia = "Da 0 a +2 °C";
+            } else if (valore <= 5) {
+                fascia = "Da +2 a +5 °C";
+            } else {
+                fascia = "Oltre +5 °C";
+            }
+
+            const nomeNeve =
+                elemento("neve")
+                    .selectedOptions[0]
+                    .textContent.trim();
+
+            let prodotti;
+
+            if (riga.prod) {
+                prodotti = `
+                    <div class="products">
+                        <div class="product">
+                            ${riga.prod}
+                        </div>
+                    </div>
+                `;
+            } else {
+                prodotti = `
+                    <p>
+                        Questa riga della tabella
+                        deve ancora essere verificata.
+                    </p>
+                `;
+            }
+
+            risultato.innerHTML = `
+                <h2>
+                    Scioline consigliate · Classica
+                </h2>
+
+                <p>
+                    <strong>Marca:</strong> Tipo 1
+                </p>
+
+                <p>
+                    <strong>Tipo neve:</strong>
+                    ${nomeNeve}
+                </p>
+
+                <p>
+                    <strong>Temperatura:</strong>
+                    ${fascia}
+                </p>
+
+                <p>
+                    <strong>Condizione:</strong>
+                    ${riga.um}
+                </p>
+
+                ${prodotti}
+
+                <p class="muted">
+                    Le indicazioni Base, Mix, Coprire
+                    e oppure sono mantenute come
+                    nella tabella originale.
+                </p>
+            `;
+        }
+
+        elemento("classica").addEventListener(
+            "click",
+            function () {
+
+                tecnica = "classica";
+
+                elemento("classica")
+                    .classList.add("active");
+
+                elemento("skating")
+                    .classList.remove("active");
+
+                mostra();
+            }
+        );
+
+        elemento("skating").addEventListener(
+            "click",
+            function () {
+
+                tecnica = "skating";
+
+                elemento("skating")
+                    .classList.add("active");
+
+                elemento("classica")
+                    .classList.remove("active");
+
+                mostra();
+            }
+        );
+
+        ["temp", "hum", "neve"].forEach(id => {
+
+            elemento(id).addEventListener(
+                "input",
+                mostra
+            );
+
+        });
+
+        mostra();
+
+    </script>
+
+</body>
+</html>
