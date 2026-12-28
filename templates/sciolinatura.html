@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -351,7 +352,6 @@
                         </div>
 
                     </div>
-
                 </div>
 
                 <!-- UMIDITA -->
@@ -383,7 +383,6 @@
                         </div>
 
                     </div>
-
                 </div>
 
             </div>
@@ -434,9 +433,15 @@
                 <div>
                     <label for="marca">Marca scioline</label>
 
+                    <!-- MARCHE CARICATE AUTOMATICAMENTE -->
                     <select id="marca">
-                        <option value="rode">RODE</option>
-                        <option value="swix">SWIX</option>
+
+                        {% for nome_marca in marche_scioline.keys() | sort %}
+                            <option value="{{ nome_marca }}">
+                                {{ nome_marca }}
+                            </option>
+                        {% endfor %}
+
                     </select>
                 </div>
 
@@ -474,88 +479,10 @@
 
     <script>
 
-        // TABELLE SCIOLINE RODE E SWIX
-        // Temperature in gradi Celsius.
-        // Gli intervalli sono inclusivi.
+        // DATI CARICATI AUTOMATICAMENTE DA FLASK
+        // Non occorre più scrivere qui le marche.
 
-        const scioline = {
-
-            rode: {
-                cadente: {
-                    min: 0,
-                    max: 0,
-                    prodotto: "VO TLINE"
-                },
-
-                nuova: {
-                    min: -3,
-                    max: -1,
-                    prodotto: "P46 MULTIGRADE STICK"
-                },
-
-                fine: {
-                    min: -10,
-                    max: -4,
-                    prodotto: "P28 WEISS STICK"
-                },
-
-                trasformata_fine: {
-                    min: -8,
-                    max: -3,
-                    prodotto: "K36 KLISTER VIOLA + P28 WEISS STICK"
-                },
-
-                trasformata_grossa: {
-                    min: -5,
-                    max: 2,
-                    prodotto: "K76 KLISTER MULTIGRADE + K52 SILVER EXTRA"
-                },
-
-                bagnata: {
-                    min: 0,
-                    max: 0,
-                    prodotto: "K76 KLISTER MULTIGRADE + K50 SILVER"
-                }
-            },
-
-            swix: {
-                cadente: {
-                    min: 0,
-                    max: 0,
-                    prodotto: "V50 VIOLET HARDWAX"
-                },
-
-                nuova: {
-                    min: -3,
-                    max: -1,
-                    prodotto: "V45 VIOLET SPECIAL"
-                },
-
-                fine: {
-                    min: -10,
-                    max: -4,
-                    prodotto: "V40 BLUE EXTRA"
-                },
-
-                trasformata_fine: {
-                    min: -8,
-                    max: -3,
-                    prodotto: "KX35 VIOLET + V45 VIOLET SPECIAL"
-                },
-
-                trasformata_grossa: {
-                    min: -5,
-                    max: 2,
-                    prodotto: "K22 UNIVERSAL + K21 UNIVERSAL SILVER"
-                },
-
-                bagnata: {
-                    min: 0,
-                    max: 0,
-                    prodotto: "KX65 RED KLISTER + K22 UNIVERSAL"
-                }
-            }
-        };
+        const scioline = {{ marche_scioline | tojson }};
 
         let tecnica = "classica";
 
@@ -586,10 +513,8 @@
                 temperaturaTesto === "" ||
                 !Number.isFinite(Number(temperaturaTesto))
             ) {
-
                 risultato.textContent =
                     "Temperatura non disponibile.";
-
                 return;
             }
 
@@ -597,24 +522,34 @@
             const marca = elemento("marca").value;
             const neve = elemento("neve").value;
 
-            const nomeMarca = marca.toUpperCase();
-
             const nomeNeve = elemento("neve")
                 .selectedOptions[0]
                 .textContent.trim();
 
-            const scheda = scioline[marca][neve];
-
-            // CONTROLLO INTERVALLO TEMPERATURA
+            // CONTROLLO MARCA
             if (
-                temperatura < scheda.min ||
-                temperatura > scheda.max
+                !marca ||
+                !Object.prototype.hasOwnProperty.call(scioline, marca)
             ) {
+                risultato.textContent =
+                    "Nessuna marca di scioline disponibile.";
+                return;
+            }
+
+            // CERCA TUTTI I PRODOTTI COMPATIBILI
+            const prodotti = scioline[marca].filter(p =>
+                p.tecnica === tecnica &&
+                p.neve === neve &&
+                temperatura >= p.temperatura_min &&
+                temperatura <= p.temperatura_max
+            );
+
+            if (prodotti.length === 0) {
 
                 risultato.innerHTML = `
                     <h2>Sciolina consigliata</h2>
 
-                    <p><strong>Marca:</strong> ${nomeMarca}</p>
+                    <p><strong>Marca:</strong> ${marca}</p>
                     <p><strong>Tipo neve:</strong> ${nomeNeve}</p>
                     <p>
                         <strong>Temperatura aria:</strong>
@@ -623,37 +558,36 @@
 
                     <p>
                         Nessun prodotto indicato dalla tabella
-                        per questa temperatura.
-                    </p>
-
-                    <p class="muted">
-                        Intervallo previsto:
-                        ${scheda.min} °C / ${scheda.max} °C
+                        per queste condizioni.
                     </p>
                 `;
 
                 return;
             }
 
-            // PRODOTTO CONSIGLIATO
-            risultato.innerHTML = `
-                <h2>Sciolina consigliata · Classica</h2>
+            // VISUALIZZA TUTTI I PRODOTTI TROVATI
+            const elencoProdotti = prodotti.map(p => `
+                <div class="product">
+                    ${p.sciolina}
+                </div>
+                <p class="muted">
+                    Intervallo indicato:
+                    ${p.temperatura_min} °C /
+                    ${p.temperatura_max} °C
+                </p>
+            `).join("");
 
-                <p><strong>Marca:</strong> ${nomeMarca}</p>
+            risultato.innerHTML = `
+                <h2>Scioline consigliate · Classica</h2>
+
+                <p><strong>Marca:</strong> ${marca}</p>
                 <p><strong>Tipo neve:</strong> ${nomeNeve}</p>
                 <p>
                     <strong>Temperatura aria:</strong>
                     ${temperatura} °C
                 </p>
 
-                <div class="product">
-                    ${scheda.prodotto}
-                </div>
-
-                <p class="muted">
-                    Intervallo indicato:
-                    ${scheda.min} °C / ${scheda.max} °C
-                </p>
+                ${elencoProdotti}
             `;
         }
 
@@ -691,9 +625,10 @@
             }
         );
 
-        // AGGIORNAMENTO RISULTATI
+        // AGGIORNAMENTO AUTOMATICO DEI RISULTATI
         ["temp", "hum", "neve", "marca"].forEach(id => {
             elemento(id).addEventListener("input", mostra);
+            elemento(id).addEventListener("change", mostra);
         });
 
         mostra();
