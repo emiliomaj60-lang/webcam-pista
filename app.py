@@ -1,5 +1,3 @@
-
-
 from flask import (
     Flask,
     render_template,
@@ -261,6 +259,103 @@ def statistiche():
         data_oggi=ora_italiana().strftime("%d/%m/%Y")
     )
 
+# CARICAMENTO AUTOMATICO MARCHE SCIOLINE
+
+def carica_scioline():
+
+    marche = {}
+
+    if not os.path.isdir(SCIOLINE_FOLDER):
+        return marche
+
+    for nome_file in sorted(os.listdir(SCIOLINE_FOLDER)):
+
+        if not nome_file.lower().endswith(".json"):
+            continue
+
+        percorso = os.path.join(
+            SCIOLINE_FOLDER,
+            nome_file
+        )
+
+        if not os.path.isfile(percorso):
+            continue
+
+        try:
+            with open(
+                percorso,
+                "r",
+                encoding="utf-8"
+            ) as f:
+                dati = json.load(f)
+
+            if not isinstance(dati, dict):
+                continue
+
+            marca = dati.get("marca")
+            prodotti = dati.get("prodotti")
+
+            if (
+                not isinstance(marca, str)
+                or not marca.strip()
+                or not isinstance(prodotti, list)
+            ):
+                continue
+
+            prodotti_validi = []
+
+            for prodotto in prodotti:
+
+                if not isinstance(prodotto, dict):
+                    continue
+
+                try:
+                    temperatura_min = float(
+                        prodotto["temperatura_min"]
+                    )
+
+                    temperatura_max = float(
+                        prodotto["temperatura_max"]
+                    )
+
+                    tecnica = prodotto["tecnica"]
+                    neve = prodotto["neve"]
+                    sciolina = prodotto["sciolina"]
+
+                except (KeyError, TypeError, ValueError):
+                    continue
+
+                if (
+                    not math.isfinite(temperatura_min)
+                    or not math.isfinite(temperatura_max)
+                    or temperatura_min > temperatura_max
+                    or tecnica not in ("classica", "skating")
+                    or not isinstance(neve, str)
+                    or not neve.strip()
+                    or not isinstance(sciolina, str)
+                    or not sciolina.strip()
+                ):
+                    continue
+
+                prodotti_validi.append({
+                    "tecnica": tecnica,
+                    "neve": neve,
+                    "temperatura_min": temperatura_min,
+                    "temperatura_max": temperatura_max,
+                    "sciolina": sciolina
+                })
+
+            if prodotti_validi:
+                marche[marca.strip()] = prodotti_validi
+
+        except (OSError, ValueError, TypeError):
+            app.logger.exception(
+                "Errore caricamento scioline: %s",
+                nome_file
+            )
+
+    return marche
+
 # PAGINA SCIOLINATURA
 
 @app.route("/sciolinatura")
@@ -297,7 +392,8 @@ def sciolinatura():
     return render_template(
         "sciolinatura.html",
         temperature=temperature,
-        humidity=humidity
+        humidity=humidity,
+        marche_scioline=carica_scioline()
     )
 
 # VISUALIZZAZIONE FOTO
