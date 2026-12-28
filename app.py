@@ -18,9 +18,18 @@ import secrets
 
 app = Flask(__name__)
 
+
 UPLOAD_FOLDER = "uploads"
 WEATHER_FILE = os.path.join(UPLOAD_FOLDER, "weather.json")
 IMAGE_FILE = os.path.join(UPLOAD_FOLDER, "latest.jpg")
+
+
+# CARTELLA DELLE SCIOLINE JSON
+SCIOLINE_FOLDER = os.path.join(
+    app.static_folder,
+    "scioline"
+)
+
 
 API_KEY = os.environ.get("API_KEY", "PistaAbeti2026")
 
