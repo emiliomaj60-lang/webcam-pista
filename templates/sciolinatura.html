@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -180,6 +178,17 @@
         .muted {
             color: #637b8a;
             font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .avviso {
+            background: #fff3d6;
+            color: #805600;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 14px;
+            font-weight: bold;
             line-height: 1.5;
         }
 
@@ -480,7 +489,7 @@
     <script>
 
         // DATI CARICATI AUTOMATICAMENTE DA FLASK
-        // Non occorre più scrivere qui le marche.
+        // Le marche arrivano dai file JSON.
 
         const scioline = {{ marche_scioline | tojson }};
 
@@ -536,40 +545,79 @@
                 return;
             }
 
-            // CERCA TUTTI I PRODOTTI COMPATIBILI
-            const prodotti = scioline[marca].filter(p =>
+            // PRODOTTI DELLA MARCA E DEL TIPO DI NEVE
+            const candidati = scioline[marca].filter(p =>
                 p.tecnica === tecnica &&
-                p.neve === neve &&
+                p.neve === neve
+            );
+
+            // CORRISPONDENZE ESATTE
+            const prodotti = candidati.filter(p =>
                 temperatura >= p.temperatura_min &&
                 temperatura <= p.temperatura_max
             );
 
-            if (prodotti.length === 0) {
+            // DISTANZA DALL'INTERVALLO DI UTILIZZO
+            function distanzaTemperatura(p) {
+
+                if (temperatura < p.temperatura_min) {
+                    return p.temperatura_min - temperatura;
+                }
+
+                if (temperatura > p.temperatura_max) {
+                    return temperatura - p.temperatura_max;
+                }
+
+                return 0;
+            }
+
+            // SE NON TROVA CORRISPONDENZE, CERCA LA PIU' VICINA
+            let suggeriti = prodotti;
+            let fuoriIntervallo = false;
+            let distanzaMinima = 0;
+
+            if (
+                prodotti.length === 0 &&
+                candidati.length > 0
+            ) {
+
+                distanzaMinima = Math.min(
+                    ...candidati.map(distanzaTemperatura)
+                );
+
+                suggeriti = candidati.filter(p =>
+                    Math.abs(
+                        distanzaTemperatura(p) - distanzaMinima
+                    ) < 0.000001
+                );
+
+                fuoriIntervallo = true;
+            }
+
+            // NESSUN PRODOTTO PER QUESTO TIPO DI NEVE
+            if (suggeriti.length === 0) {
 
                 risultato.innerHTML = `
-                    <h2>Sciolina consigliata</h2>
+                    <h2>Scioline consigliate</h2>
 
                     <p><strong>Marca:</strong> ${marca}</p>
                     <p><strong>Tipo neve:</strong> ${nomeNeve}</p>
-                    <p>
-                        <strong>Temperatura aria:</strong>
-                        ${temperatura} °C
-                    </p>
 
                     <p>
-                        Nessun prodotto indicato dalla tabella
-                        per queste condizioni.
+                        Nessun prodotto disponibile per
+                        questo tipo di neve.
                     </p>
                 `;
 
                 return;
             }
 
-            // VISUALIZZA TUTTI I PRODOTTI TROVATI
-            const elencoProdotti = prodotti.map(p => `
+            // PREPARAZIONE DEI RISULTATI
+            const elencoProdotti = suggeriti.map(p => `
                 <div class="product">
                     ${p.sciolina}
                 </div>
+
                 <p class="muted">
                     Intervallo indicato:
                     ${p.temperatura_min} °C /
@@ -577,15 +625,34 @@
                 </p>
             `).join("");
 
+            // VISUALIZZAZIONE
             risultato.innerHTML = `
-                <h2>Scioline consigliate · Classica</h2>
+                <h2>
+                    ${fuoriIntervallo
+                        ? "Sciolina più vicina"
+                        : "Scioline consigliate · Classica"}
+                </h2>
 
                 <p><strong>Marca:</strong> ${marca}</p>
                 <p><strong>Tipo neve:</strong> ${nomeNeve}</p>
+
                 <p>
                     <strong>Temperatura aria:</strong>
                     ${temperatura} °C
                 </p>
+
+                ${fuoriIntervallo ? `
+                    <div class="avviso">
+                        Nessuna sciolina nell'intervallo esatto.
+                        Il prodotto indicato è quello con
+                        l'intervallo più vicino.
+
+                        Distanza dalla fascia:
+                        ${distanzaMinima.toFixed(1)} °C.
+
+                        Da verificare sulla neve.
+                    </div>
+                ` : ""}
 
                 ${elencoProdotti}
             `;
