@@ -1,0 +1,48 @@
+{
+  "marca": "SWIX",
+  "versione": 1,
+  "prodotti": [
+    {
+      "tecnica": "classica",
+      "neve": "cadente",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "V50 VIOLET HARDWAX"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "nuova",
+      "temperatura_min": -3,
+      "temperatura_max": -1,
+      "sciolina": "V45 VIOLET SPECIAL"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "fine",
+      "temperatura_min": -10,
+      "temperatura_max": -4,
+      "sciolina": "V40 BLUE EXTRA"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "trasformata_fine",
+      "temperatura_min": -8,
+      "temperatura_max": -3,
+      "sciolina": "KX35 VIOLET + V45 VIOLET SPECIAL"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "trasformata_grossa",
+      "temperatura_min": -5,
+      "temperatura_max": 2,
+      "sciolina": "K22 UNIVERSAL + K21 UNIVERSAL SILVER"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "bagnata",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "KX65 RED KLISTER + K22 UNIVERSAL"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "marca": "RODE",
+  "versione": 1,
+  "prodotti": [
+    {
+      "tecnica": "classica",
+      "neve": "cadente",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "VO TLINE"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "nuova",
+      "temperatura_min": -3,
+      "temperatura_max": -1,
+      "sciolina": "P46 MULTIGRADE STICK"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "fine",
+      "temperatura_min": -10,
+      "temperatura_max": -4,
+      "sciolina": "P28 WEISS STICK"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "trasformata_fine",
+      "temperatura_min": -8,
+      "temperatura_max": -3,
+      "sciolina": "K36 KLISTER VIOLA + P28 WEISS STICK"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "trasformata_grossa",
+      "temperatura_min": -5,
+      "temperatura_max": 2,
+      "sciolina": "K76 KLISTER MULTIGRADE + K52 SILVER EXTRA"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "bagnata",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "K76 KLISTER MULTIGRADE + K50 SILVER"
+    }
+  ]
+}
