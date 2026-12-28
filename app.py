@@ -35,19 +35,16 @@ IMAGE_FILE = os.path.join(
     "latest.jpg"
 )
 
-
 # CARTELLA DELLE SCIOLINE JSON
 SCIOLINE_FOLDER = os.path.join(
     app.static_folder,
     "scioline"
 )
 
-
 API_KEY = os.environ.get(
     "API_KEY",
     "PistaAbeti2026"
 )
-
 
 # DATABASE VISITATORI E STORICO TEMPERATURE
 DATA_FOLDER = os.environ.get(
@@ -63,7 +60,6 @@ DB_FILE = os.path.join(
 COOKIE_NAME = "pista_visitor"
 
 ROME = ZoneInfo("Europe/Rome")
-
 
 os.makedirs(
     UPLOAD_FOLDER,
@@ -99,7 +95,7 @@ def connessione_db():
         timeout=10
     )
 
-    # CONTATORE VISITATORI ORIGINALE
+    # CONTATORE VISITATORI GIORNALIERI
     conn.execute("""
         CREATE TABLE IF NOT EXISTS visits (
             day TEXT NOT NULL,
@@ -124,10 +120,10 @@ def connessione_db():
         ON temperature_history (day, recorded_at)
     """)
 
-    # NUOVO CONTATORE VISUALIZZAZIONI TOTALI
+    # VISUALIZZAZIONI GIORNALIERE
     conn.execute("""
-        CREATE TABLE IF NOT EXISTS page_views (
-            id INTEGER PRIMARY KEY CHECK (id = 1),
+        CREATE TABLE IF NOT EXISTS daily_page_views (
+            day TEXT PRIMARY KEY,
             total INTEGER NOT NULL DEFAULT 0
         )
     """)
@@ -172,30 +168,36 @@ def visitatori_oggi():
 
 
 # =====================================================
-# NUOVO: VISUALIZZAZIONI TOTALI
+# VISUALIZZAZIONI GIORNALIERE
 # =====================================================
 
 def registra_visualizzazione():
 
     with connessione_db() as conn:
 
-        conn.execute("""
-            INSERT INTO page_views (id, total)
-            VALUES (1, 1)
-            ON CONFLICT(id)
+        conn.execute(
+            """
+            INSERT INTO daily_page_views (day, total)
+            VALUES (?, 1)
+            ON CONFLICT(day)
             DO UPDATE SET total = total + 1
-        """)
+            """,
+            (oggi(),)
+        )
 
 
 def conta_visualizzazioni():
 
     with connessione_db() as conn:
 
-        risultato = conn.execute("""
+        risultato = conn.execute(
+            """
             SELECT total
-            FROM page_views
-            WHERE id = 1
-        """).fetchone()
+            FROM daily_page_views
+            WHERE day = ?
+            """,
+            (oggi(),)
+        ).fetchone()
 
     return risultato[0] if risultato else 0
 
@@ -296,7 +298,6 @@ def index():
         ).strftime("%d/%m/%Y %H:%M")
 
     # LETTURA METEO ASSOCIATO ALLA FOTO
-
     if (
         image_exists
         and os.path.isfile(WEATHER_FILE)
@@ -333,7 +334,6 @@ def index():
             humidity = None
 
     # STORICO TEMPERATURE DELLA GIORNATA
-
     dati_grafico = []
 
     try:
@@ -347,7 +347,6 @@ def index():
         )
 
     # IDENTIFICAZIONE ANONIMA DEL BROWSER
-
     visitor_id = request.cookies.get(
         COOKIE_NAME
     )
@@ -365,9 +364,7 @@ def index():
 
         visitor_id = secrets.token_hex(32)
 
-    # CONTATORE VISITATORI GIORNALIERI
-    # Un errore non deve bloccare la webcam.
-
+    # REGISTRA VISITATORE GIORNALIERO
     try:
 
         registra_visita(visitor_id)
@@ -378,9 +375,7 @@ def index():
             "Errore contatore visitatori"
         )
 
-    # NUOVO: REGISTRA VISUALIZZAZIONE TOTALE
-    # Ogni apertura della pagina viene conteggiata.
-
+    # REGISTRA VISUALIZZAZIONE GIORNALIERA
     try:
 
         registra_visualizzazione()
@@ -392,7 +387,6 @@ def index():
         )
 
     # VISUALIZZAZIONE PAGINA
-
     risposta = make_response(
         render_template(
             "webcam.html",
@@ -583,7 +577,6 @@ def sciolinatura():
     humidity = None
 
     # LETTURA METEO ASSOCIATO ALL'ULTIMA FOTO
-
     if (
         os.path.isfile(IMAGE_FILE)
         and os.path.isfile(WEATHER_FILE)
@@ -759,7 +752,6 @@ def upload_weather():
     temp_file = WEATHER_FILE + ".tmp"
 
     # SALVATAGGIO METEO ORIGINALE
-
     try:
 
         with open(
@@ -788,7 +780,6 @@ def upload_weather():
 
     # REGISTRAZIONE STORICO TEMPERATURE
     # Un errore non blocca il meteo corrente.
-
     try:
 
         registra_temperatura(
