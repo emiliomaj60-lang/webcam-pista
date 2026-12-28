@@ -3,7 +3,8 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Sciolinatura - Pista degli Abeti</title>
 
@@ -164,20 +165,14 @@
             margin-top: 17px;
         }
 
-        .products {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin: 12px 0;
-        }
-
         .product {
             font-size: 18px;
             font-weight: bold;
             background: white;
             border: 1px solid #b5d9f0;
             border-radius: 9px;
-            padding: 9px 13px;
+            padding: 12px;
+            margin-top: 12px;
             overflow-wrap: anywhere;
         }
 
@@ -191,7 +186,7 @@
             line-height: 1.5;
         }
 
-        /* PULSANTI DI NAVIGAZIONE */
+        /* PULSANTI NAVIGAZIONE */
         .pulsanti-navigazione {
             display: flex;
             flex-direction: column;
@@ -209,23 +204,14 @@
             color: white;
             font-size: 15px;
             font-weight: bold;
-            cursor: pointer;
         }
 
         .btn-statistiche {
             background: #238451;
         }
 
-        .btn-statistiche:hover {
-            background: #17663d;
-        }
-
         .btn-webcam {
             background: #005c99;
-        }
-
-        .btn-webcam:hover {
-            background: #004577;
         }
 
         /* SMARTPHONE */
@@ -249,10 +235,7 @@
                 border-radius: 11px;
             }
 
-            .grid {
-                gap: 8px;
-            }
-
+            .grid,
             .meteo-compatto {
                 gap: 7px;
             }
@@ -303,7 +286,7 @@
 
             .product {
                 font-size: 16px;
-                padding: 9px;
+                padding: 10px;
             }
 
             .result {
@@ -314,17 +297,10 @@
             .muted {
                 font-size: 12px;
             }
-
-            .pulsanti-navigazione {
-                margin-top: 15px;
-            }
         }
 
         @media (max-width: 350px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-
+            .grid,
             .meteo-compatto {
                 grid-template-columns: 1fr;
             }
@@ -341,7 +317,7 @@
 
     <main class="wrap">
 
-        <!-- DATI METEO COMPATTI -->
+        <!-- DATI METEO -->
         <section class="card">
 
             <h2>Condizioni meteo</h2>
@@ -414,7 +390,7 @@
 
         </section>
 
-        <!-- SCELTA TECNICA -->
+        <!-- TECNICA E NEVE -->
         <section class="card">
 
             <h2>Tecnica e condizioni neve</h2>
@@ -439,38 +415,34 @@
             <div class="grid">
 
                 <div>
-                    <label for="neve">
-                        Tipo di neve
-                    </label>
+                    <label for="neve">Tipo di neve</label>
 
                     <select id="neve">
-                        <option value="nuova">
-                            Cadente o nuova
+                        <option value="cadente">Cadente</option>
+                        <option value="nuova">Nuova</option>
+                        <option value="fine">Fine</option>
+                        <option value="trasformata_fine">
+                            Trasformata fine
                         </option>
-                        <option value="poco">
-                            Poco trasformata
+                        <option value="trasformata_grossa">
+                            Trasformata grossa
                         </option>
-                        <option value="vecchia">
-                            Trasformata
-                        </option>
+                        <option value="bagnata">Bagnata</option>
                     </select>
                 </div>
 
                 <div>
-                    <label for="marca">
-                        Marca scioline
-                    </label>
+                    <label for="marca">Marca scioline</label>
 
                     <select id="marca">
-                        <option value="tipo1">Tipo 1</option>
-                        <option disabled>Tipo 2 (in arrivo)</option>
-                        <option disabled>Tipo 3 (in arrivo)</option>
+                        <option value="rode">RODE</option>
+                        <option value="swix">SWIX</option>
                     </select>
                 </div>
 
             </div>
 
-            <!-- RISULTATI -->
+            <!-- RISULTATO -->
             <div
                 id="risultato"
                 class="result"
@@ -479,7 +451,7 @@
 
         </section>
 
-        <!-- PULSANTI PER TORNARE INDIETRO -->
+        <!-- NAVIGAZIONE -->
         <div class="pulsanti-navigazione">
 
             <button
@@ -502,43 +474,87 @@
 
     <script>
 
-        // TABELLA SCIOLINE TIPO 1
-        // Prodotti per la tenuta nella tecnica classica
+        // TABELLE SCIOLINE RODE E SWIX
+        // Temperature in gradi Celsius.
+        // Gli intervalli sono inclusivi.
 
-        const dati = {
+        const scioline = {
 
-            nuova: [
-                { max: -10, um: "Asciutta", prod: "P15 - P20 - P36" },
-                { max: -5, um: "Asciutta", prod: "P36 - P34 - P30 - P38" },
-                { max: -2, um: "Asciutta", prod: "P30 - P38 - P28 - P32 - P46" },
-                { max: 0, um: "Poco umida", prod: "P28 - P32 - P46" },
-                { max: 0.01, um: "Umida (0 °C)", prod: "P46 - P40 - P42 oppure K60" },
-                { max: 2, um: "Umida", prod: "P42 - P52 - P50 oppure K60 - K70" },
-                { max: 5, um: "Bagnata", prod: "K60 - K70" },
-                { max: Infinity, um: "Molto bagnata", prod: "K60 - K70 - K80" }
-            ],
+            rode: {
+                cadente: {
+                    min: 0,
+                    max: 0,
+                    prodotto: "VO TLINE"
+                },
 
-            poco: [
-                { max: -10, um: "Asciutta", prod: "Base P70 o P36 + P15 - P20 - P36" },
-                { max: -5, um: "Asciutta", prod: "Base P70 o P36 + P36 - P34 - P30 - P38" },
-                { max: -2, um: "Asciutta", prod: "Base P70 o P38 + P30 - P38 - P28 - P32 - P46" },
-                { max: 0, um: "Poco umida", prod: "Base P70 o P46 + P28 - P32 - P46" },
-                { max: 0.01, um: "Umida (0 °C)", prod: null },
-                { max: 2, um: "Umida", prod: "Base K20 + Mix K40 + K50" },
-                { max: 5, um: "Bagnata", prod: "Mix K40 + K46" },
-                { max: Infinity, um: "Molto bagnata", prod: "Mix K40 + K46 + K80" }
-            ],
+                nuova: {
+                    min: -3,
+                    max: -1,
+                    prodotto: "P46 MULTIGRADE STICK"
+                },
 
-            vecchia: [
-                { max: -10, um: "Asciutta", prod: "Base K10 + Mix K36 + K46 - Coprire con P36 - P30" },
-                { max: -5, um: "Asciutta", prod: "Base K10 + Mix K30 + K46 + K76 - Coprire con P38" },
-                { max: -2, um: "Asciutta", prod: "Base K20 + Mix K30 + K40 + K76 - Coprire con P28" },
-                { max: 0, um: "Poco umida", prod: "Base K20 + Mix K40 + K52 - Coprire con P46" },
-                { max: 0.01, um: "Umida (0 °C)", prod: "Base K36 + K70 + K40 + K50" },
-                { max: 2, um: "Umida", prod: "Base K36 + K70 + K46 + K50" },
-                { max: 5, um: "Bagnata", prod: "Mix K46 + K40" },
-                { max: Infinity, um: "Molto bagnata", prod: "Mix K46 + K40 + K80" }
-            ]
+                fine: {
+                    min: -10,
+                    max: -4,
+                    prodotto: "P28 WEISS STICK"
+                },
+
+                trasformata_fine: {
+                    min: -8,
+                    max: -3,
+                    prodotto: "K36 KLISTER VIOLA + P28 WEISS STICK"
+                },
+
+                trasformata_grossa: {
+                    min: -5,
+                    max: 2,
+                    prodotto: "K76 KLISTER MULTIGRADE + K52 SILVER EXTRA"
+                },
+
+                bagnata: {
+                    min: 0,
+                    max: 0,
+                    prodotto: "K76 KLISTER MULTIGRADE + K50 SILVER"
+                }
+            },
+
+            swix: {
+                cadente: {
+                    min: 0,
+                    max: 0,
+                    prodotto: "V50 VIOLET HARDWAX"
+                },
+
+                nuova: {
+                    min: -3,
+                    max: -1,
+                    prodotto: "V45 VIOLET SPECIAL"
+                },
+
+                fine: {
+                    min: -10,
+                    max: -4,
+                    prodotto: "V40 BLUE EXTRA"
+                },
+
+                trasformata_fine: {
+                    min: -8,
+                    max: -3,
+                    prodotto: "KX35 VIOLET + V45 VIOLET SPECIAL"
+                },
+
+                trasformata_grossa: {
+                    min: -5,
+                    max: 2,
+                    prodotto: "K22 UNIVERSAL + K21 UNIVERSAL SILVER"
+                },
+
+                bagnata: {
+                    min: 0,
+                    max: 0,
+                    prodotto: "KX65 RED KLISTER + K22 UNIVERSAL"
+                }
+            }
         };
 
         let tecnica = "classica";
@@ -548,110 +564,100 @@
 
         function mostra() {
 
-            const temp = elemento("temp").value;
-
             const risultato = elemento("risultato");
+            const temperaturaTesto = elemento("temp").value;
 
-            if (
-                temp === "" ||
-                !Number.isFinite(Number(temp))
-            ) {
-                risultato.textContent =
-                    "Temperatura non disponibile.";
-                return;
-            }
-
+            // SKATING: IN ATTESA
             if (tecnica === "skating") {
 
                 risultato.innerHTML = `
-                    <h2>Skating · Tipo 1</h2>
+                    <h2>Skating</h2>
                     <p>
-                        Per lo skating servono scioline
-                        di scorrimento.
-                    </p>
-                    <p class="muted">
-                        In attesa della tabella specifica
-                        per i prodotti di scorrimento.
+                        Consigli per lo skating
+                        disponibili prossimamente.
                     </p>
                 `;
 
                 return;
             }
 
-            const valore = Number(temp);
-            const tipoNeve = elemento("neve").value;
-            const righe = dati[tipoNeve];
+            // CONTROLLO TEMPERATURA
+            if (
+                temperaturaTesto === "" ||
+                !Number.isFinite(Number(temperaturaTesto))
+            ) {
 
-            const riga = (
-                valore === 0
-                    ? righe[4]
-                    : valore === 5
-                        ? righe[6]
-                        : righe.find(r => valore < r.max)
-            ) || righe[righe.length - 1];
+                risultato.textContent =
+                    "Temperatura non disponibile.";
 
-            let fascia;
-
-            if (valore < -10) {
-                fascia = "Inferiore a -10 °C";
-            } else if (valore < -5) {
-                fascia = "Da -10 a -5 °C";
-            } else if (valore < -2) {
-                fascia = "Da -5 a -2 °C";
-            } else if (valore < 0) {
-                fascia = "Da -2 a 0 °C";
-            } else if (valore === 0) {
-                fascia = "0 °C";
-            } else if (valore < 2) {
-                fascia = "Da 0 a +2 °C";
-            } else if (valore <= 5) {
-                fascia = "Da +2 a +5 °C";
-            } else {
-                fascia = "Oltre +5 °C";
+                return;
             }
 
-            const nomeNeve =
-                elemento("neve")
-                    .selectedOptions[0]
-                    .textContent.trim();
+            const temperatura = Number(temperaturaTesto);
+            const marca = elemento("marca").value;
+            const neve = elemento("neve").value;
 
-            let prodotti;
+            const nomeMarca = marca.toUpperCase();
 
-            if (riga.prod) {
-                prodotti = `
-                    <div class="products">
-                        <div class="product">
-                            ${riga.prod}
-                        </div>
-                    </div>
-                `;
-            } else {
-                prodotti = `
+            const nomeNeve = elemento("neve")
+                .selectedOptions[0]
+                .textContent.trim();
+
+            const scheda = scioline[marca][neve];
+
+            // CONTROLLO INTERVALLO TEMPERATURA
+            if (
+                temperatura < scheda.min ||
+                temperatura > scheda.max
+            ) {
+
+                risultato.innerHTML = `
+                    <h2>Sciolina consigliata</h2>
+
+                    <p><strong>Marca:</strong> ${nomeMarca}</p>
+                    <p><strong>Tipo neve:</strong> ${nomeNeve}</p>
                     <p>
-                        Questa riga della tabella
-                        deve ancora essere verificata.
+                        <strong>Temperatura aria:</strong>
+                        ${temperatura} °C
+                    </p>
+
+                    <p>
+                        Nessun prodotto indicato dalla tabella
+                        per questa temperatura.
+                    </p>
+
+                    <p class="muted">
+                        Intervallo previsto:
+                        ${scheda.min} °C / ${scheda.max} °C
                     </p>
                 `;
+
+                return;
             }
 
+            // PRODOTTO CONSIGLIATO
             risultato.innerHTML = `
-                <h2>Scioline consigliate · Classica</h2>
+                <h2>Sciolina consigliata · Classica</h2>
 
-                <p><strong>Marca:</strong> Tipo 1</p>
+                <p><strong>Marca:</strong> ${nomeMarca}</p>
                 <p><strong>Tipo neve:</strong> ${nomeNeve}</p>
-                <p><strong>Temperatura:</strong> ${fascia}</p>
-                <p><strong>Condizione:</strong> ${riga.um}</p>
+                <p>
+                    <strong>Temperatura aria:</strong>
+                    ${temperatura} °C
+                </p>
 
-                ${prodotti}
+                <div class="product">
+                    ${scheda.prodotto}
+                </div>
 
                 <p class="muted">
-                    Le indicazioni Base, Mix, Coprire
-                    e oppure sono mantenute come
-                    nella tabella originale.
+                    Intervallo indicato:
+                    ${scheda.min} °C / ${scheda.max} °C
                 </p>
             `;
         }
 
+        // PULSANTE CLASSICA
         elemento("classica").addEventListener(
             "click",
             function () {
@@ -668,6 +674,7 @@
             }
         );
 
+        // PULSANTE SKATING
         elemento("skating").addEventListener(
             "click",
             function () {
@@ -684,7 +691,8 @@
             }
         );
 
-        ["temp", "hum", "neve"].forEach(id => {
+        // AGGIORNAMENTO RISULTATI
+        ["temp", "hum", "neve", "marca"].forEach(id => {
             elemento(id).addEventListener("input", mostra);
         });
 
