@@ -19,9 +19,21 @@ import secrets
 app = Flask(__name__)
 
 
+# =====================================================
+# CARTELLE E CONFIGURAZIONE
+# =====================================================
+
 UPLOAD_FOLDER = "uploads"
-WEATHER_FILE = os.path.join(UPLOAD_FOLDER, "weather.json")
-IMAGE_FILE = os.path.join(UPLOAD_FOLDER, "latest.jpg")
+
+WEATHER_FILE = os.path.join(
+    UPLOAD_FOLDER,
+    "weather.json"
+)
+
+IMAGE_FILE = os.path.join(
+    UPLOAD_FOLDER,
+    "latest.jpg"
+)
 
 
 # CARTELLA DELLE SCIOLINE JSON
@@ -31,7 +43,11 @@ SCIOLINE_FOLDER = os.path.join(
 )
 
 
-API_KEY = os.environ.get("API_KEY", "PistaAbeti2026")
+API_KEY = os.environ.get(
+    "API_KEY",
+    "PistaAbeti2026"
+)
+
 
 # DATABASE VISITATORI E STORICO TEMPERATURE
 DATA_FOLDER = os.environ.get(
@@ -39,14 +55,30 @@ DATA_FOLDER = os.environ.get(
     UPLOAD_FOLDER
 )
 
-DB_FILE = os.path.join(DATA_FOLDER, "visitors.db")
+DB_FILE = os.path.join(
+    DATA_FOLDER,
+    "visitors.db"
+)
+
 COOKIE_NAME = "pista_visitor"
 
 ROME = ZoneInfo("Europe/Rome")
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-os.makedirs(DATA_FOLDER, exist_ok=True)
 
+os.makedirs(
+    UPLOAD_FOLDER,
+    exist_ok=True
+)
+
+os.makedirs(
+    DATA_FOLDER,
+    exist_ok=True
+)
+
+
+# =====================================================
+# DATA E ORA
+# =====================================================
 
 def ora_italiana():
     return datetime.now(ROME)
@@ -56,10 +88,18 @@ def oggi():
     return ora_italiana().strftime("%Y-%m-%d")
 
 
-def connessione_db():
-    conn = sqlite3.connect(DB_FILE, timeout=10)
+# =====================================================
+# DATABASE
+# =====================================================
 
-    # Contatore visitatori originale
+def connessione_db():
+
+    conn = sqlite3.connect(
+        DB_FILE,
+        timeout=10
+    )
+
+    # CONTATORE VISITATORI ORIGINALE
     conn.execute("""
         CREATE TABLE IF NOT EXISTS visits (
             day TEXT NOT NULL,
@@ -68,7 +108,7 @@ def connessione_db():
         )
     """)
 
-    # Nuovo storico delle temperature
+    # STORICO TEMPERATURE
     conn.execute("""
         CREATE TABLE IF NOT EXISTS temperature_history (
             photo_id INTEGER PRIMARY KEY,
@@ -84,22 +124,41 @@ def connessione_db():
         ON temperature_history (day, recorded_at)
     """)
 
+    # NUOVO CONTATORE VISUALIZZAZIONI TOTALI
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS page_views (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            total INTEGER NOT NULL DEFAULT 0
+        )
+    """)
+
     return conn
 
 
+# =====================================================
+# VISITATORI GIORNALIERI
+# =====================================================
+
 def registra_visita(visitor_id):
+
     with connessione_db() as conn:
+
         conn.execute(
             """
             INSERT OR IGNORE INTO visits (day, visitor_id)
             VALUES (?, ?)
             """,
-            (oggi(), visitor_id)
+            (
+                oggi(),
+                visitor_id
+            )
         )
 
 
 def visitatori_oggi():
+
     with connessione_db() as conn:
+
         risultato = conn.execute(
             """
             SELECT COUNT(*)
@@ -112,14 +171,59 @@ def visitatori_oggi():
     return risultato[0]
 
 
-def registra_temperatura(photo_id, temperature, humidity):
+# =====================================================
+# NUOVO: VISUALIZZAZIONI TOTALI
+# =====================================================
+
+def registra_visualizzazione():
+
+    with connessione_db() as conn:
+
+        conn.execute("""
+            INSERT INTO page_views (id, total)
+            VALUES (1, 1)
+            ON CONFLICT(id)
+            DO UPDATE SET total = total + 1
+        """)
+
+
+def conta_visualizzazioni():
+
+    with connessione_db() as conn:
+
+        risultato = conn.execute("""
+            SELECT total
+            FROM page_views
+            WHERE id = 1
+        """).fetchone()
+
+    return risultato[0] if risultato else 0
+
+
+# =====================================================
+# STORICO TEMPERATURE
+# =====================================================
+
+def registra_temperatura(
+    photo_id,
+    temperature,
+    humidity
+):
+
     adesso = ora_italiana()
 
     with connessione_db() as conn:
+
         conn.execute(
             """
             INSERT OR IGNORE INTO temperature_history
-                (photo_id, recorded_at, day, temperature, humidity)
+                (
+                    photo_id,
+                    recorded_at,
+                    day,
+                    temperature,
+                    humidity
+                )
             VALUES (?, ?, ?, ?, ?)
             """,
             (
@@ -133,7 +237,9 @@ def registra_temperatura(photo_id, temperature, humidity):
 
 
 def temperature_oggi():
+
     with connessione_db() as conn:
+
         righe = conn.execute(
             """
             SELECT recorded_at, temperature
@@ -147,7 +253,10 @@ def temperature_oggi():
     dati = []
 
     for data_ora, temperatura in righe:
-        momento = datetime.fromisoformat(data_ora)
+
+        momento = datetime.fromisoformat(
+            data_ora
+        )
 
         dati.append({
             "ora": momento.strftime("%H:%M"),
@@ -158,12 +267,17 @@ def temperature_oggi():
     return dati
 
 
-# PAGINA PRINCIPALE
+# =====================================================
+# PAGINA PRINCIPALE WEBCAM
+# =====================================================
 
 @app.route("/")
 def index():
 
-    image_exists = os.path.isfile(IMAGE_FILE)
+    image_exists = os.path.isfile(
+        IMAGE_FILE
+    )
+
     last_update = "Foto non disponibile"
 
     temperature = None
@@ -171,7 +285,10 @@ def index():
     photo_id = None
 
     if image_exists:
-        photo_id = os.stat(IMAGE_FILE).st_mtime_ns
+
+        photo_id = os.stat(
+            IMAGE_FILE
+        ).st_mtime_ns
 
         last_update = datetime.fromtimestamp(
             os.path.getmtime(IMAGE_FILE),
@@ -180,51 +297,101 @@ def index():
 
     # LETTURA METEO ASSOCIATO ALLA FOTO
 
-    if image_exists and os.path.isfile(WEATHER_FILE):
+    if (
+        image_exists
+        and os.path.isfile(WEATHER_FILE)
+    ):
 
         try:
+
             with open(
                 WEATHER_FILE,
                 "r",
                 encoding="utf-8"
             ) as f:
+
                 weather = json.load(f)
 
             if weather.get("photo_id") == photo_id:
-                temperature = weather.get("temperature")
-                humidity = weather.get("humidity")
 
-        except (OSError, ValueError, TypeError, AttributeError):
+                temperature = weather.get(
+                    "temperature"
+                )
+
+                humidity = weather.get(
+                    "humidity"
+                )
+
+        except (
+            OSError,
+            ValueError,
+            TypeError,
+            AttributeError
+        ):
+
             temperature = None
             humidity = None
 
     # STORICO TEMPERATURE DELLA GIORNATA
+
     dati_grafico = []
 
     try:
+
         dati_grafico = temperature_oggi()
 
     except sqlite3.Error:
-        app.logger.exception("Errore lettura storico temperature")
+
+        app.logger.exception(
+            "Errore lettura storico temperature"
+        )
 
     # IDENTIFICAZIONE ANONIMA DEL BROWSER
-    visitor_id = request.cookies.get(COOKIE_NAME)
+
+    visitor_id = request.cookies.get(
+        COOKIE_NAME
+    )
 
     nuovo_visitatore = not (
         visitor_id
         and len(visitor_id) == 64
-        and all(c in "0123456789abcdef" for c in visitor_id)
+        and all(
+            c in "0123456789abcdef"
+            for c in visitor_id
+        )
     )
 
     if nuovo_visitatore:
+
         visitor_id = secrets.token_hex(32)
 
-    # Il contatore non deve bloccare la webcam
+    # CONTATORE VISITATORI GIORNALIERI
+    # Un errore non deve bloccare la webcam.
+
     try:
+
         registra_visita(visitor_id)
 
     except sqlite3.Error:
-        app.logger.exception("Errore contatore visitatori")
+
+        app.logger.exception(
+            "Errore contatore visitatori"
+        )
+
+    # NUOVO: REGISTRA VISUALIZZAZIONE TOTALE
+    # Ogni apertura della pagina viene conteggiata.
+
+    try:
+
+        registra_visualizzazione()
+
+    except sqlite3.Error:
+
+        app.logger.exception(
+            "Errore contatore visualizzazioni"
+        )
+
+    # VISUALIZZAZIONE PAGINA
 
     risposta = make_response(
         render_template(
@@ -238,6 +405,7 @@ def index():
     )
 
     if nuovo_visitatore:
+
         risposta.set_cookie(
             COOKIE_NAME,
             visitor_id,
@@ -250,25 +418,43 @@ def index():
     return risposta
 
 
+# =====================================================
 # PAGINA STATISTICHE
+# =====================================================
 
 @app.route("/statistiche")
 def statistiche():
 
     try:
+
         totale = visitatori_oggi()
 
+        visualizzazioni_totali = (
+            conta_visualizzazioni()
+        )
+
     except sqlite3.Error:
-        app.logger.exception("Errore lettura statistiche")
-        return "Statistiche temporaneamente non disponibili", 503
+
+        app.logger.exception(
+            "Errore lettura statistiche"
+        )
+
+        return (
+            "Statistiche temporaneamente non disponibili",
+            503
+        )
 
     return render_template(
         "statistiche.html",
         totale=totale,
+        visualizzazioni_totali=visualizzazioni_totali,
         data_oggi=ora_italiana().strftime("%d/%m/%Y")
     )
 
+
+# =====================================================
 # CARICAMENTO AUTOMATICO MARCHE SCIOLINE
+# =====================================================
 
 def carica_scioline():
 
@@ -277,7 +463,9 @@ def carica_scioline():
     if not os.path.isdir(SCIOLINE_FOLDER):
         return marche
 
-    for nome_file in sorted(os.listdir(SCIOLINE_FOLDER)):
+    for nome_file in sorted(
+        os.listdir(SCIOLINE_FOLDER)
+    ):
 
         if not nome_file.lower().endswith(".json"):
             continue
@@ -291,11 +479,13 @@ def carica_scioline():
             continue
 
         try:
+
             with open(
                 percorso,
                 "r",
                 encoding="utf-8"
             ) as f:
+
                 dati = json.load(f)
 
             if not isinstance(dati, dict):
@@ -319,6 +509,7 @@ def carica_scioline():
                     continue
 
                 try:
+
                     temperatura_min = float(
                         prodotto["temperatura_min"]
                     )
@@ -331,14 +522,21 @@ def carica_scioline():
                     neve = prodotto["neve"]
                     sciolina = prodotto["sciolina"]
 
-                except (KeyError, TypeError, ValueError):
+                except (
+                    KeyError,
+                    TypeError,
+                    ValueError
+                ):
                     continue
 
                 if (
                     not math.isfinite(temperatura_min)
                     or not math.isfinite(temperatura_max)
                     or temperatura_min > temperatura_max
-                    or tecnica not in ("classica", "skating")
+                    or tecnica not in (
+                        "classica",
+                        "skating"
+                    )
                     or not isinstance(neve, str)
                     or not neve.strip()
                     or not isinstance(sciolina, str)
@@ -355,9 +553,17 @@ def carica_scioline():
                 })
 
             if prodotti_validi:
-                marche[marca.strip()] = prodotti_validi
 
-        except (OSError, ValueError, TypeError):
+                marche[
+                    marca.strip()
+                ] = prodotti_validi
+
+        except (
+            OSError,
+            ValueError,
+            TypeError
+        ):
+
             app.logger.exception(
                 "Errore caricamento scioline: %s",
                 nome_file
@@ -365,7 +571,10 @@ def carica_scioline():
 
     return marche
 
+
+# =====================================================
 # PAGINA SCIOLINATURA
+# =====================================================
 
 @app.route("/sciolinatura")
 def sciolinatura():
@@ -373,27 +582,44 @@ def sciolinatura():
     temperature = None
     humidity = None
 
-    # Lettura meteo associato all'ultima fotografia
+    # LETTURA METEO ASSOCIATO ALL'ULTIMA FOTO
+
     if (
         os.path.isfile(IMAGE_FILE)
         and os.path.isfile(WEATHER_FILE)
     ):
 
         try:
-            photo_id = os.stat(IMAGE_FILE).st_mtime_ns
+
+            photo_id = os.stat(
+                IMAGE_FILE
+            ).st_mtime_ns
 
             with open(
                 WEATHER_FILE,
                 "r",
                 encoding="utf-8"
             ) as f:
+
                 weather = json.load(f)
 
             if weather.get("photo_id") == photo_id:
-                temperature = weather.get("temperature")
-                humidity = weather.get("humidity")
 
-        except (OSError, ValueError, TypeError, AttributeError):
+                temperature = weather.get(
+                    "temperature"
+                )
+
+                humidity = weather.get(
+                    "humidity"
+                )
+
+        except (
+            OSError,
+            ValueError,
+            TypeError,
+            AttributeError
+        ):
+
             app.logger.exception(
                 "Errore lettura meteo sciolinatura"
             )
@@ -405,7 +631,10 @@ def sciolinatura():
         marche_scioline=carica_scioline()
     )
 
+
+# =====================================================
 # VISUALIZZAZIONE FOTO
+# =====================================================
 
 @app.route("/uploads/latest.jpg")
 def image():
@@ -416,14 +645,19 @@ def image():
     )
 
 
+# =====================================================
 # RICEZIONE FOTO DAL RASPBERRY
+# =====================================================
 
 @app.route("/upload", methods=["POST"])
 def upload():
 
-    key = request.headers.get("X-API-KEY")
+    key = request.headers.get(
+        "X-API-KEY"
+    )
 
     if key != API_KEY:
+
         return {
             "status": "error",
             "message": "unauthorized"
@@ -432,6 +666,7 @@ def upload():
     file = request.files.get("image")
 
     if not file:
+
         return {
             "status": "error",
             "message": "missing image"
@@ -442,32 +677,51 @@ def upload():
     return {"status": "ok"}
 
 
+# =====================================================
 # RICEZIONE TEMPERATURA E UMIDITA
+# =====================================================
 
 @app.route("/upload_weather", methods=["POST"])
 def upload_weather():
 
-    key = request.headers.get("X-API-KEY")
+    key = request.headers.get(
+        "X-API-KEY"
+    )
 
     if key != API_KEY:
+
         return {
             "status": "error",
             "message": "unauthorized"
         }, 401
 
-    data = request.get_json(silent=True)
+    data = request.get_json(
+        silent=True
+    )
 
     if not isinstance(data, dict):
+
         return {
             "status": "error",
             "message": "invalid JSON"
         }, 400
 
     try:
-        temperature = float(data["temperature"])
-        humidity = float(data["humidity"])
 
-    except (KeyError, ValueError, TypeError):
+        temperature = float(
+            data["temperature"]
+        )
+
+        humidity = float(
+            data["humidity"]
+        )
+
+    except (
+        KeyError,
+        ValueError,
+        TypeError
+    ):
+
         return {
             "status": "error",
             "message": "invalid weather values"
@@ -479,18 +733,22 @@ def upload_weather():
         or not (-60 <= temperature <= 60)
         or not (0 <= humidity <= 100)
     ):
+
         return {
             "status": "error",
             "message": "weather values out of range"
         }, 400
 
     if not os.path.isfile(IMAGE_FILE):
+
         return {
             "status": "error",
             "message": "missing photo"
         }, 409
 
-    photo_id = os.stat(IMAGE_FILE).st_mtime_ns
+    photo_id = os.stat(
+        IMAGE_FILE
+    ).st_mtime_ns
 
     weather = {
         "temperature": round(temperature, 1),
@@ -501,27 +759,38 @@ def upload_weather():
     temp_file = WEATHER_FILE + ".tmp"
 
     # SALVATAGGIO METEO ORIGINALE
+
     try:
+
         with open(
             temp_file,
             "w",
             encoding="utf-8"
         ) as f:
+
             json.dump(weather, f)
 
-        os.replace(temp_file, WEATHER_FILE)
+        os.replace(
+            temp_file,
+            WEATHER_FILE
+        )
 
     except OSError:
-        app.logger.exception("Errore salvataggio meteo")
+
+        app.logger.exception(
+            "Errore salvataggio meteo"
+        )
 
         return {
             "status": "error",
             "message": "weather save failed"
         }, 500
 
-    # NUOVO: REGISTRAZIONE STORICO
-    # Un errore nello storico non blocca il meteo corrente.
+    # REGISTRAZIONE STORICO TEMPERATURE
+    # Un errore non blocca il meteo corrente.
+
     try:
+
         registra_temperatura(
             photo_id,
             weather["temperature"],
@@ -529,18 +798,27 @@ def upload_weather():
         )
 
     except sqlite3.Error:
-        app.logger.exception("Errore storico temperature")
+
+        app.logger.exception(
+            "Errore storico temperature"
+        )
 
     return {"status": "ok"}
 
 
+# =====================================================
 # CONTROLLO SERVIZIO
+# =====================================================
 
 @app.route("/health")
 def health():
 
     return {"status": "ok"}
 
+
+# =====================================================
+# AVVIO APPLICAZIONE
+# =====================================================
 
 if __name__ == "__main__":
 
