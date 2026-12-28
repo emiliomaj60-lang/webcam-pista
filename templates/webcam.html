@@ -57,7 +57,7 @@
             -webkit-user-select: none;
         }
 
-        /* Logo a destra, senza deformazioni */
+        /* Logo a destra */
         .logo {
             display: block;
             width: auto;
@@ -109,8 +109,8 @@
 
         /* Riquadro meteo */
         .update-box {
-            margin-top: 15px;
-            padding: 12px;
+            margin-top: 12px;
+            padding: 10px;
             background: white;
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -122,10 +122,11 @@
             gap: 12px;
         }
 
+        /* BOX METEO PIU' BASSI */
         .weather-item {
             flex: 1;
             min-width: 0;
-            padding: 9px 8px;
+            padding: 5px 8px;
             border-radius: 12px;
         }
 
@@ -144,7 +145,7 @@
         }
 
         .weather-value {
-            margin-top: 3px;
+            margin-top: 2px;
             font-size: 36px;
             font-weight: bold;
             color: #005c99;
@@ -157,8 +158,8 @@
 
         /* Grafico temperature */
         .chart-box {
-            margin-top: 12px;
-            padding: 12px 8px 8px;
+            margin-top: 10px;
+            padding: 10px 8px 6px;
             background: #f8fbff;
             border: 1px solid #e2edf5;
             border-radius: 12px;
@@ -168,13 +169,7 @@
             font-size: 16px;
             font-weight: bold;
             color: #005c99;
-            margin-bottom: 3px;
-        }
-
-        .chart-subtitle {
-            font-size: 12px;
-            color: #777;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
         }
 
         .chart-area {
@@ -195,16 +190,44 @@
             padding: 8px 0;
         }
 
-        /* Ultimo aggiornamento */
+        /* PULSANTE SCIOLINATURA */
+        .sciolinatura-button {
+            display: block;
+            width: 100%;
+            max-width: 280px;
+            margin: 12px auto 0;
+            padding: 11px 15px;
+            background: #238451;
+            border: none;
+            border-radius: 9px;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .sciolinatura-button:hover {
+            background: #17663d;
+        }
+
+        /* ULTIMO AGGIORNAMENTO SU UNA RIGA */
+        .update-line {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
         .update-title {
-            margin-top: 12px;
             font-size: 13px;
             color: #777;
         }
 
         .update-time {
-            margin-top: 4px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
             color: #555;
         }
@@ -243,7 +266,7 @@
             }
 
             .weather-item {
-                padding: 8px 4px;
+                padding: 4px 4px;
             }
 
             .weather-title {
@@ -261,7 +284,7 @@
             }
 
             .chart-box {
-                padding: 10px 5px 6px;
+                padding: 8px 5px 5px;
             }
 
             .chart-area {
@@ -270,6 +293,25 @@
 
             .chart-title {
                 font-size: 15px;
+            }
+
+            .sciolinatura-button {
+                margin-top: 9px;
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+
+            .update-line {
+                margin-top: 8px;
+                gap: 5px;
+            }
+
+            .update-title {
+                font-size: 12px;
+            }
+
+            .update-time {
+                font-size: 13px;
             }
         }
     </style>
@@ -377,10 +419,6 @@
                     Andamento temperatura
                 </div>
 
-                <div class="chart-subtitle">
-                    Oggi · dalle 00:00 alle 24:00
-                </div>
-
                 <div class="chart-area">
                     <canvas
                         id="temperature-chart"
@@ -397,12 +435,25 @@
 
             </div>
 
-            <div class="update-title">
-                Ultimo aggiornamento
-            </div>
+            <!-- NUOVO PULSANTE VERDE -->
+            <button
+                type="button"
+                class="sciolinatura-button"
+                onclick="window.location.href='/sciolinatura'">
+                Consigli per sciolinare
+            </button>
 
-            <div class="update-time">
-                {{ last_update }}
+            <!-- ULTIMO AGGIORNAMENTO -->
+            <div class="update-line">
+
+                <span class="update-title">
+                    Ultimo aggiornamento:
+                </span>
+
+                <span class="update-time">
+                    {{ last_update }}
+                </span>
+
             </div>
 
         </div>
