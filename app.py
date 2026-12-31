@@ -201,6 +201,50 @@ def conta_visualizzazioni():
 
     return risultato[0] if risultato else 0
 
+# =====================================================
+# STORICO VISUALIZZAZIONI ULTIMI 30 GIORNI
+# =====================================================
+
+def storico_visualizzazioni():
+
+    from datetime import timedelta
+
+    data_oggi = ora_italiana().date()
+    data_inizio = data_oggi - timedelta(days=29)
+
+    with connessione_db() as conn:
+
+        righe = conn.execute(
+            """
+            SELECT day, total
+            FROM daily_page_views
+            WHERE day BETWEEN ? AND ?
+            ORDER BY day ASC
+            """,
+            (
+                data_inizio.isoformat(),
+                data_oggi.isoformat()
+            )
+        ).fetchall()
+
+    conteggi = {
+        giorno: totale
+        for giorno, totale in righe
+    }
+
+    dati = []
+
+    for i in range(30):
+
+        giorno = data_inizio + timedelta(days=i)
+        chiave = giorno.isoformat()
+
+        dati.append({
+            "giorno": giorno.strftime("%d/%m"),
+            "visualizzazioni": conteggi.get(chiave, 0)
+        })
+
+    return dati
 
 # =====================================================
 # STORICO TEMPERATURE
@@ -420,15 +464,13 @@ def index():
 def statistiche():
 
     try:
-
         totale = visitatori_oggi()
 
-        visualizzazioni_totali = (
-            conta_visualizzazioni()
-        )
+        visualizzazioni_totali = conta_visualizzazioni()
+
+        dati_visualizzazioni = storico_visualizzazioni()
 
     except sqlite3.Error:
-
         app.logger.exception(
             "Errore lettura statistiche"
         )
@@ -442,9 +484,9 @@ def statistiche():
         "statistiche.html",
         totale=totale,
         visualizzazioni_totali=visualizzazioni_totali,
+        dati_visualizzazioni=dati_visualizzazioni,
         data_oggi=ora_italiana().strftime("%d/%m/%Y")
     )
-
 
 # =====================================================
 # CARICAMENTO AUTOMATICO MARCHE SCIOLINE
