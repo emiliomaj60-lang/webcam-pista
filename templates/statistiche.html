@@ -2,11 +2,16 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Statistiche Webcam - Pista degli Abeti</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             padding: 20px 12px;
@@ -64,8 +69,53 @@
         .nota {
             font-size: 13px;
             color: #777;
+            line-height: 1.5;
         }
 
+        /* GRAFICO GIORNALIERO */
+        .grafico-box {
+            margin-top: 15px;
+            padding: 12px 6px 8px;
+            background: #f8fbff;
+            border: 1px solid #e2edf5;
+            border-radius: 12px;
+        }
+
+        .grafico-titolo {
+            font-size: 17px;
+            font-weight: bold;
+            color: #005c99;
+            margin-bottom: 5px;
+        }
+
+        .grafico-sottotitolo {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 8px;
+        }
+
+        .grafico-area {
+            position: relative;
+            width: 100%;
+            height: 220px;
+        }
+
+        #grafico-visite {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: pan-y;
+        }
+
+        .grafico-dettaglio {
+            margin-top: 8px;
+            min-height: 20px;
+            font-size: 13px;
+            color: #005c99;
+            font-weight: bold;
+        }
+
+        /* PULSANTI */
         .pulsanti {
             display: flex;
             flex-direction: column;
@@ -102,6 +152,52 @@
         .ritorno:hover {
             background: #004577;
         }
+
+        /* SMARTPHONE */
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px 8px;
+            }
+
+            .box {
+                margin: 12px auto;
+                padding: 20px 12px;
+            }
+
+            h1 {
+                font-size: 21px;
+                margin-bottom: 20px;
+            }
+
+            .numero {
+                font-size: 55px;
+            }
+
+            .numero-totale {
+                font-size: 40px;
+            }
+
+            .grafico-box {
+                padding: 10px 3px 6px;
+            }
+
+            .grafico-area {
+                height: 190px;
+            }
+
+            .grafico-titolo {
+                font-size: 15px;
+            }
+
+            .separatore {
+                margin: 18px 0;
+            }
+
+            .pulsanti {
+                margin-top: 22px;
+            }
+        }
     </style>
 </head>
 
@@ -111,6 +207,7 @@
 
         <h1>Statistiche Webcam</h1>
 
+        <!-- VISITATORI DISTINTI -->
         <div class="label">
             Visitatori stimati oggi
         </div>
@@ -129,6 +226,7 @@
 
         <div class="separatore"></div>
 
+        <!-- VISUALIZZAZIONI GIORNALIERE -->
         <div class="label">
             Visualizzazioni oggi
         </div>
@@ -142,9 +240,39 @@
             compresi gli aggiornamenti automatici
         </div>
 
+        <div class="separatore"></div>
+
+        <!-- GRAFICO ULTIMI 30 GIORNI -->
+        <div class="grafico-box">
+
+            <div class="grafico-titolo">
+                Andamento visualizzazioni
+            </div>
+
+            <div class="grafico-sottotitolo">
+                Ultimi 30 giorni
+            </div>
+
+            <div class="grafico-area">
+                <canvas
+                    id="grafico-visite"
+                    role="img"
+                    aria-label="Grafico delle visualizzazioni giornaliere degli ultimi 30 giorni">
+                </canvas>
+            </div>
+
+            <div
+                id="grafico-dettaglio"
+                class="grafico-dettaglio"
+                aria-live="polite">
+                Tocca una colonna per vedere il totale
+            </div>
+
+        </div>
+
+        <!-- PULSANTI -->
         <div class="pulsanti">
 
-            <!-- PULSANTE SCIOLINATURA -->
             <button
                 type="button"
                 class="sciolinatura"
@@ -152,7 +280,6 @@
                 Sciolinatura
             </button>
 
-            <!-- PULSANTE WEBCAM -->
             <button
                 type="button"
                 class="ritorno"
@@ -163,6 +290,182 @@
         </div>
 
     </div>
+
+    <script>
+
+        // DATI REALI PASSATI DA APP.PY
+        const datiVisualizzazioni =
+            {{ dati_visualizzazioni | default([], true) | tojson }};
+
+        const canvas = document.getElementById("grafico-visite");
+        const dettaglio = document.getElementById("grafico-dettaglio");
+
+        let colonne = [];
+
+        function disegnaGrafico() {
+
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            const contenitore = canvas.parentElement;
+            const larghezza = contenitore.clientWidth;
+            const altezza = contenitore.clientHeight;
+
+            if (larghezza <= 0 || altezza <= 0) return;
+
+            const pixelRatio = window.devicePixelRatio || 1;
+
+            canvas.width = Math.round(larghezza * pixelRatio);
+            canvas.height = Math.round(altezza * pixelRatio);
+
+            ctx.setTransform(
+                pixelRatio, 0, 0, pixelRatio, 0, 0
+            );
+
+            ctx.clearRect(0, 0, larghezza, altezza);
+
+            const margine = {
+                sinistra: 32,
+                destra: 8,
+                alto: 12,
+                basso: 30
+            };
+
+            const w = larghezza - margine.sinistra - margine.destra;
+            const h = altezza - margine.alto - margine.basso;
+
+            const dati = Array.isArray(datiVisualizzazioni)
+                ? datiVisualizzazioni
+                : [];
+
+            colonne = [];
+
+            if (dati.length === 0) {
+                dettaglio.textContent =
+                    "Nessun dato disponibile";
+                return;
+            }
+
+            const massimoReale = Math.max(
+                0,
+                ...dati.map(d => Number(d.visualizzazioni) || 0)
+            );
+
+            const massimo = Math.max(1, massimoReale);
+
+            // GRIGLIA ORIZZONTALE
+            ctx.font = "10px Arial";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+
+            for (let i = 0; i <= 4; i++) {
+
+                const valore = massimo * i / 4;
+
+                const yy = margine.alto + h -
+                    (i / 4) * h;
+
+                ctx.beginPath();
+                ctx.strokeStyle = "#e0e9f0";
+                ctx.lineWidth = 1;
+                ctx.moveTo(margine.sinistra, yy);
+                ctx.lineTo(margine.sinistra + w, yy);
+                ctx.stroke();
+
+                ctx.fillStyle = "#667988";
+                ctx.fillText(
+                    Math.round(valore).toString(),
+                    margine.sinistra - 5,
+                    yy
+                );
+            }
+
+            // COLONNE GIORNALIERE
+            const passo = w / dati.length;
+            const larghezzaBarra = Math.max(2, passo * 0.68);
+
+            dati.forEach((d, i) => {
+
+                const valore = Math.max(
+                    0,
+                    Number(d.visualizzazioni) || 0
+                );
+
+                const altezzaBarra = (valore / massimo) * h;
+
+                const xx = margine.sinistra +
+                    i * passo +
+                    (passo - larghezzaBarra) / 2;
+
+                const yy = margine.alto + h - altezzaBarra;
+
+                ctx.fillStyle =
+                    i === dati.length - 1
+                        ? "#238451"
+                        : "#0879bf";
+
+                if (valore > 0) {
+                    ctx.fillRect(
+                        xx,
+                        yy,
+                        larghezzaBarra,
+                        altezzaBarra
+                    );
+                }
+
+                colonne.push({
+                    x: margine.sinistra + i * passo,
+                    larghezza: passo,
+                    giorno: d.giorno,
+                    valore: valore
+                });
+
+                // ETICHETTE OGNI 5 GIORNI
+                if (
+                    i === 0 ||
+                    i === dati.length - 1 ||
+                    i % 5 === 0
+                ) {
+
+                    ctx.fillStyle = "#667988";
+                    ctx.font = "9px Arial";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+
+                    ctx.fillText(
+                        d.giorno,
+                        margine.sinistra +
+                            i * passo + passo / 2,
+                        margine.alto + h + 7
+                    );
+                }
+            });
+        }
+
+        // DETTAGLIO AL TOCCO O CLIC
+        canvas.addEventListener("click", function(evento) {
+
+            const rettangolo = canvas.getBoundingClientRect();
+
+            const x = evento.clientX - rettangolo.left;
+
+            const colonna = colonne.find(c =>
+                x >= c.x &&
+                x < c.x + c.larghezza
+            );
+
+            if (colonna) {
+                dettaglio.textContent =
+                    colonna.giorno + " - " +
+                    colonna.valore + " visualizzazioni";
+            }
+        });
+
+        disegnaGrafico();
+
+        window.addEventListener("resize", disegnaGrafico);
+
+    </script>
 
 </body>
 </html>
