@@ -1,0 +1,90 @@
+{
+  "marca": "MAPLUS",
+  "versione": 1,
+  "prodotti": [
+    {
+      "tecnica": "classica",
+      "neve": "cadente",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "S14 DARK VIOLET"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "nuova",
+      "temperatura_min": -3,
+      "temperatura_max": -1,
+      "sciolina": "S14 DARK VIOLET"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "fine",
+      "temperatura_min": -10,
+      "temperatura_max": -4,
+      "sciolina": "S12 DARK BLUE"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "trasformata_fine",
+      "temperatura_min": -8,
+      "temperatura_max": -3,
+      "sciolina": "K11 BLUE + S12 DARK BLUE"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "trasformata_grossa",
+      "temperatura_min": -5,
+      "temperatura_max": 2,
+      "sciolina": "K13 RED + K12 VIOLET"
+    },
+    {
+      "tecnica": "classica",
+      "neve": "bagnata",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "K15 UNIVERSAL"
+    },
+    {
+      "tecnica": "skating",
+      "neve": "cadente",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "GM SOLID HOT"
+    },
+    {
+      "tecnica": "skating",
+      "neve": "nuova",
+      "temperatura_min": -3,
+      "temperatura_max": -1,
+      "sciolina": "GM SOLID HOT"
+    },
+    {
+      "tecnica": "skating",
+      "neve": "fine",
+      "temperatura_min": -10,
+      "temperatura_max": -4,
+      "sciolina": "GM SOLID MED + GM SOLID COLD"
+    },
+    {
+      "tecnica": "skating",
+      "neve": "trasformata_fine",
+      "temperatura_min": -8,
+      "temperatura_max": -3,
+      "sciolina": "GM SOLID MED + GM SOLID COLD"
+    },
+    {
+      "tecnica": "skating",
+      "neve": "trasformata_grossa",
+      "temperatura_min": -5,
+      "temperatura_max": 2,
+      "sciolina": "GM POWDER HOT + GM POWDER MED"
+    },
+    {
+      "tecnica": "skating",
+      "neve": "bagnata",
+      "temperatura_min": 0,
+      "temperatura_max": 0,
+      "sciolina": "POWDER BOOST HOT"
+    }
+  ]
+}
