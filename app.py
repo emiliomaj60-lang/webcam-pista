@@ -1,3 +1,4 @@
+
 from flask import (
     Flask,
     render_template,
@@ -23,7 +24,11 @@ app = Flask(__name__)
 # CARTELLE E CONFIGURAZIONE
 # =====================================================
 
-UPLOAD_FOLDER = "uploads"
+# VOLUME PERSISTENTE RAILWAY
+UPLOAD_FOLDER = os.environ.get(
+    "RAILWAY_VOLUME_MOUNT_PATH",
+    "/app/data"
+)
 
 WEATHER_FILE = os.path.join(
     UPLOAD_FOLDER,
@@ -201,6 +206,7 @@ def conta_visualizzazioni():
 
     return risultato[0] if risultato else 0
 
+
 # =====================================================
 # STORICO VISUALIZZAZIONI ULTIMI 30 GIORNI
 # =====================================================
@@ -245,6 +251,7 @@ def storico_visualizzazioni():
         })
 
     return dati
+
 
 # =====================================================
 # STORICO TEMPERATURE
@@ -487,6 +494,7 @@ def statistiche():
         dati_visualizzazioni=dati_visualizzazioni,
         data_oggi=ora_italiana().strftime("%d/%m/%Y")
     )
+
 
 # =====================================================
 # CARICAMENTO AUTOMATICO MARCHE SCIOLINE
