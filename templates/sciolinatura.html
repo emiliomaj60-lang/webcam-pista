@@ -492,19 +492,6 @@
             const risultato = elemento("risultato");
             const temperaturaTesto = elemento("temp").value;
 
-            // SKATING: IN ATTESA
-            if (tecnica === "skating") {
-
-                risultato.innerHTML = `
-                    <h2>Skating</h2>
-                    <p>
-                        Consigli per lo skating
-                        disponibili prossimamente.
-                    </p>
-                `;
-
-                return;
-            }
 
             // CONTROLLO TEMPERATURA
             if (
@@ -619,7 +606,8 @@
                 <h2>
                     ${fuoriIntervallo
                         ? "Sciolina più vicina"
-                        : "Scioline consigliate · Classica"}
+                        : "Scioline consigliate · " +
+                          (tecnica === "classica" ? "Classica" : "Skating")}
                 </h2>
 
                 <p><strong>Marca:</strong> ${marca}</p>
